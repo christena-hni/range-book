@@ -55,12 +55,12 @@ Edit the files, bump `VERSION` in `sw.js`, and push to `main`. Installed copies 
 
 - **Today** — one merged session per day across every course (dry fire, range day, family talk), plus Coach's pick.
 - **Train** — courses (core, skill add-ons, family) and the drill library.
-- **Range** — the merged range card, pack-and-check list, tools (shot timer, par timer, random call, video mirror) and **live mode**: camera + shot timer on one stream, auto-saved clips with shot marks, slow-motion replay, voice entry.
-- **Progress** — skills radar with forecasts, log, target photos (with pattern tags) and video clips.
+- **Range** — the merged range card, pack-and-check list, tools (shot timer, par timer, random call, log a result) and **live mode**: a big-button shot timer that keeps every string's time, first shot and splits per drill, then saves them as one log entry with hits, group, distance, voice entry and a target photo.
+- **Progress** — skills radar with forecasts, log (string times, first-shot and best-time trends, linked target photos) and target photos with pattern tags.
 - **Gear** — Arsenal, print packets, shop list. Settings sit behind the gear icon in the header.
 
 Code is split into `js/core.js`, `timer.js`, `train.js`, `today.js`, `range.js`, `progress.js`, `gear.js` and `main.js`; courses live in `js/packs/`.
-Video clips are stored only on the device (IndexedDB `clips`, last 24).
+The shared result editor lives in `js/result.js`. Version 2.1 removed live video; any clips left on a phone are cleared on first launch.
 
 ## Native app
 

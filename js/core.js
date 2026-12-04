@@ -29,7 +29,7 @@ const api={
  addLog:x=>Store.addEntry(x),
  delLog:id=>Store.delEntry(id),
  setDone(date,keys){S.done[date]=keys;Store.setDone(date,keys).catch(()=>toast('Couldn’t save the checkmark'))},
- async addPhoto(file,meta){const blob=await shrink(file,1600,.82);await Store.addPhoto(blob,meta)},
+ async addPhoto(file,meta){const blob=await shrink(file,1600,.82);return Store.addPhoto(blob,meta)},
  delPhoto:p=>Store.delPhoto(p.id)
 };
 function shrink(file,max,q){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('encode')),'image/jpeg',q)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('That file isn’t an image this browser can read'))};im.src=u})}

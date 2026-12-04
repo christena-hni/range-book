@@ -5,7 +5,7 @@ $('#gearTbl').innerHTML=GEAR.map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[1]}</td>
 function applyTheme(){const t=lsGet('rb-theme','auto');if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=t;$$('#themeSeg [data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===t))}
 $('#themeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;lsSet('rb-theme',b.dataset.th);applyTheme()});
 applyTheme();
-$('#verTxt').textContent='version 2.0';
+$('#verTxt').textContent='version 2.1';
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 if(NATIVE){document.documentElement.classList.add('native');const ib=$('#installBox');if(ib)ib.hidden=true}
 
@@ -21,7 +21,7 @@ function route(){let h=location.hash.slice(1);if(LEGACY[h])h=LEGACY[h];let [scr,
  $('#setBtn').setAttribute('aria-current',scr==='settings'?'page':'false');
  if(SUBS[scr]){$$(`#s-${scr} .subnav [data-sv]`).forEach(b=>b.setAttribute('aria-selected',b.dataset.sv===sub));$$(`#s-${scr} .sub`).forEach(p=>p.hidden=p.id!==`${scr}-${sub}`)}
  window.scrollTo(0,0);
- if(scr==='progress'){if(sub==='log')requestAnimationFrame(drawCharts);if(sub==='targets')rClips();if(sub==='skills')rSkills()}
+ if(scr==='progress'){if(sub==='log')requestAnimationFrame(drawCharts);if(sub==='skills')rSkills()}
  if(scr==='range')rRange()}
 addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const b=e.target.closest('.subnav [data-sv]');if(!b)return;const scr=b.closest('.scr').id.slice(2);location.hash=`#${scr}/${b.dataset.sv}`});
@@ -44,6 +44,8 @@ $('#impIn').addEventListener('change',async()=>{const f=$('#impIn').files[0];if(
 
 /* ================= START ================= */
 rDrills();renderAll();route();
+// Video was removed in 2.1: clear any clips left on this phone.
+if(!lsGet('rb-clips-gone',false))Store.clips().then(cs=>Promise.all(cs.map(c=>Store.delClip(c.id)))).then(()=>lsSet('rb-clips-gone',true)).catch(()=>{});
 Store.onChange(()=>{pull();renderAll()});
 (async()=>{try{await Store.init()}catch(e){toast('Storage unavailable: '+((e&&e.message)||e))}pull();renderAll()})();
 if(!NATIVE&&'serviceWorker' in navigator&&location.protocol==='https:'){const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!reloaded&&!LIVE_ON&&!SES){reloaded=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}

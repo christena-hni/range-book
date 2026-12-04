@@ -1,9 +1,9 @@
 // Range Book service worker: app shell works offline; data calls go to the network.
-const VERSION = 'rb-2.0.0';
+const VERSION = 'rb-2.1.0';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/config.js', 'js/store.js', 'js/targets.js', 'js/catalog.js', 'js/packs/pistol.js', 'js/packs/pcc.js', 'js/packs/skills.js', 'js/packs/family.js',
-  'js/core.js', 'js/timer.js', 'js/train.js', 'js/today.js', 'js/range.js', 'js/progress.js', 'js/gear.js', 'js/main.js', 'vendor/supabase.js',
+  'js/core.js', 'js/timer.js', 'js/result.js', 'js/train.js', 'js/today.js', 'js/range.js', 'js/progress.js', 'js/gear.js', 'js/main.js', 'vendor/supabase.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/maskable-512.png',
   'fonts/barlow-latin-400-normal.woff2', 'fonts/barlow-latin-500-normal.woff2', 'fonts/barlow-latin-600-normal.woff2',
   'fonts/barlow-condensed-latin-600-normal.woff2', 'fonts/barlow-condensed-latin-700-normal.woff2'

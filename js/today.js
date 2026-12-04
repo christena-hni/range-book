@@ -54,12 +54,12 @@ function renderSes(){if(!SES)return;const {s,i}=SES;const n=s.items.length;const
  openSheet(T,`<div class="sbar"><i style="width:${(i/n*100).toFixed(0)}%"></i></div><div class="mut sm">${fam?'Step':'Drill'} ${i+1} of ${n}${item.pack?' · '+esc(item.pack.short):''}${item.extra?' · Coach’s pick':''}</div><h2 style="margin:.15em 0 .3em">${esc(item.label)}</h2>
  ${d?`<details class="tbox" ${fam?'open':''}><summary>${fam?'How to run it':'Steps and standard'}</summary>${drillBody(d)}</details>`:''}
  ${item.id&&parOf(item.id)?`<details class="tbox" open><summary>Par timer</summary><div id="sTimer">${timerHTML(parOf(item.id),item.id,'par')}</div></details>`:''}
- ${fam?`<label class="w2" style="margin-top:12px">Notes <span class="mut sm">(optional)</span><input id="qN" placeholder="How did it go?"></label>`:`<h3 style="margin-top:12px">Result <span class="mut sm">(optional)</span></h3>
- <div class="form"><label>Best time (s)<input id="qB" type="number" step="0.01" min="0" inputmode="decimal"></label><label>Avg split (s)<input id="qA" type="number" step="0.01" min="0" inputmode="decimal"></label><label>Hits<input id="qH" placeholder="e.g. 9/10"></label><label>Distance (ft or yd)<input id="qD" type="number" step="1" min="0" inputmode="numeric"></label><label class="w2">Notes<input id="qN" placeholder="What to fix next time"></label></div>`}
+ ${fam?`<label class="w2" style="margin-top:12px">Notes <span class="mut sm">(optional)</span><input id="qN" placeholder="How did it go?"></label>`:`<details class="tbox" id="qRes"><summary>Log a result <span class="mut sm">(optional)</span></summary>${resultHTML({dry:true,photo:false})}</details>`}
  <div class="row" style="margin-top:14px"><button id="qS">Skip</button><button class="pri" id="qOk">${i+1<n?'Done · next':'Done · finish'}</button></div>`,b=>{
-  const tm=b.querySelector('#sTimer');if(tm)mountTimer(tm.querySelector('.tmr'),{onUse:v=>{const qb=b.querySelector('#qB');if(qb)qb.value=v.best;const qa=b.querySelector('#qA');if(qa&&v.avg)qa.value=v.avg;toast('Time added to the result')}});
+  const rr=b.querySelector('#qRes');const R=rr?mountResult(rr,{}):null;
+  const tm=b.querySelector('#sTimer');if(tm)mountTimer(tm.querySelector('.tmr'),{onUse:v=>{if(R){R.add(shotsToStr(v.times));rr.open=true;toast('String added to the result')}}});
   b.querySelector('#qS').onclick=()=>{SES.i++;renderSes()};
-  b.querySelector('#qOk').onclick=async()=>{const v=k=>{const e=b.querySelector(k);return e?e.value.trim():''};const cur=SES;const key=cur.date,dn=S.done[key]||[];if(!dn.includes(item.k))api.setDone(key,[...dn,item.k]);cur.dn++;
-   const x={d:cur.date,type:fam?'Family':'Dry fire',pack:item.pack?item.pack.id:'',drill:item.id||'other',dist:v('#qD'),rds:'',best:v('#qB'),avg:v('#qA'),hits:v('#qH').slice(0,20),grp:'',gun:'',notes:v('#qN').slice(0,300)};
-   if(x.best||x.hits||x.avg||x.notes){try{await api.addLog(x);cur.logged++}catch(e){toast('Couldn’t save that result')}}
+  b.querySelector('#qOk').onclick=async()=>{const cur=SES;const key=cur.date,dn=S.done[key]||[];if(!dn.includes(item.k))api.setDone(key,[...dn,item.k]);cur.dn++;
+   const base={d:cur.date,type:fam?'Family':'Dry fire',pack:item.pack?item.pack.id:'',drill:item.id||'other',gun:'',can:''};
+   try{if(fam){const n=(b.querySelector('#qN').value||'').trim();if(n){await api.addLog({...base,notes:n.slice(0,300)});cur.logged++}}else if(R&&await saveResult(base,R))cur.logged++}catch(e){toast('Couldn’t save that result')}
    SES=cur;SES.i++;renderSes()}})}

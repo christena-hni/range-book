@@ -61,9 +61,9 @@
   <button class="tool" data-tool="shot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.6M9.5 2.8h5M12 2.8v2.7"/></svg><b>Shot timer</b><span>Hears your shots</span></button>
   <button class="tool" data-tool="par"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h3l2-5 4 10 2-5h3"/></svg><b>Par timer</b><span>Go beep, par beep</span></button>
   <button class="tool" data-tool="call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v6h3l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg><b>Random call</b><span>L-C-R, 1–5, decision</span></button>
-  <button class="tool" data-tool="mirror"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5 21 8v8l-5-2.5"/></svg><b>Video mirror</b><span>See your draw, delayed</span></button>
+  <button class="tool" data-tool="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg><b>Log a result</b><span>Times, hits, photo</span></button>
  </div>
- <button class="big" data-tool="live" style="margin-top:10px">Free practice — live mode</button>
+ <button class="big" data-tool="live" style="margin-top:10px">Free practice — live shot timer</button>
 </section>
 
 <section class="scr" id="s-progress" aria-label="Progress">
@@ -82,14 +82,11 @@
   <button class="pri fab" id="fabLog" type="button">+ Log result</button>
  </div>
  <div class="sub" id="progress-targets" hidden>
-  <p class="mut sm" style="margin-top:0">Photograph each target before you tape it, and tag the pattern you see — Coach’s pick uses it. Pick two photos to compare groups across weeks.</p>
+  <p class="mut sm" style="margin-top:0">Every target photo — here or attached to a logged result — shows up below. Tag the pattern you see; Coach’s pick uses it. Pick two photos to compare groups across weeks.</p>
   <div class="row" style="margin-bottom:12px"><button class="pri" id="addPhoto">+ Add target photo</button><button id="cmpBtn">Compare two</button></div>
   <div class="banner" id="cmpBanner" hidden><span style="flex:1">Tap two photos to compare.</span><button id="cmpCancel">Cancel</button></div>
   <div class="pgrid" id="pgrid"></div>
   <p class="sm mut" id="photoNote"></p>
-  <h3 style="margin-top:22px">Range video</h3>
-  <p class="sm mut" style="margin-top:0">Clips from live mode stay on this phone only (the last 24). Save any you want to keep.</p>
-  <div class="clips" id="clipList"></div>
  </div>
 </section>
 
@@ -130,7 +127,7 @@
  <h2>Settings</h2>
  <div class="card"><h3>Account and sync</h3><div id="acct"></div></div>
  <div class="card"><h3>Appearance</h3><div class="seg3" id="themeSeg" role="group" aria-label="Theme"><button data-th="auto">Auto</button><button data-th="light">Light</button><button data-th="dark">Dark</button></div><p class="sm mut" style="margin-bottom:0">Live mode has its own Night switch (red on black) for dim ranges.</p></div>
- <div class="card"><h3>Backup</h3><div class="row"><button id="expBtn">Export backup</button><label class="btn" for="impIn">Import backup</label></div><input type="file" id="impIn" accept="application/json,.json" hidden><p class="sm mut" style="margin-bottom:0">Log, checkmarks, courses and Arsenal. Photos sync separately when you’re signed in; video clips stay on this phone.</p></div>
+ <div class="card"><h3>Backup</h3><div class="row"><button id="expBtn">Export backup</button><label class="btn" for="impIn">Import backup</label></div><input type="file" id="impIn" accept="application/json,.json" hidden><p class="sm mut" style="margin-bottom:0">Log, checkmarks, courses and Arsenal. Photos sync separately when you’re signed in.</p></div>
  <div class="card" id="installBox"><h3>Install on your phone</h3><p class="sm" style="margin:0">iPhone: open this page in Safari → Share → <b>Add to Home Screen</b>. Android: Chrome menu → <b>Install app</b>. It then opens full-screen and works offline.</p></div>
  <details class="acc"><summary>Safety and other things to consider</summary><div id="notesBody"><div class="ngrid">
   <div class="nc hi"><h3>Empty chamber vs. chambered carry</h3>
@@ -157,11 +154,7 @@
 
 <div class="live" id="live" hidden role="dialog" aria-modal="true" aria-label="Live range mode">
  <div class="lv-top"><button class="lv-x" id="lvX">Close</button><span class="lv-pos" id="lvPos"></span>
-  <button class="lv-ic" id="lvCam" aria-label="Camera" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5 21 8v8l-5-2.5"/></svg></button>
-  <button class="lv-ic" id="lvFlip" aria-label="Switch camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2M20 4v4h-4M4 20v-4h4"/></svg></button>
-  <button class="lv-ic" id="lvMirB" aria-label="Delayed mirror" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg></button>
   <button class="lv-ic" id="lvNight" aria-label="Night mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button></div>
- <div class="lv-stage" id="lvStage"><video id="lvVid" playsinline muted autoplay></video><canvas id="lvMir" hidden></canvas><div class="lv-ov" id="lvOv"></div><div class="lv-off">Camera off — timer only</div></div>
  <div class="lv-body">
   <div class="lv-drill"><button class="lv-nav" id="lvPrev" aria-label="Previous drill">‹</button><button class="lv-name" id="lvInfo"><b id="lvName"></b><span id="lvSub"></span></button><button class="lv-nav" id="lvNext" aria-label="Next drill">›</button></div>
   <div class="lv-cue" id="lvCue" hidden></div>
@@ -169,16 +162,15 @@
   <div class="lv-stat" id="lvStat" aria-live="polite">Ready</div>
   <div class="shots" id="lvShots"></div>
   <button class="lv-go" id="lvGo">Start</button>
-  <div class="lv-after" id="lvAfter" hidden><button id="lvRp">Replay</button><button id="lvSave" class="pri">Save result</button></div>
-  <button class="lv-done" id="lvDone" hidden aria-pressed="false">Mark done</button>
+  <div id="lvStrs" class="lv-strs"></div>
+  <button id="lvSave" class="pri lv-savebtn" hidden>Save result</button>
   <div id="lvPanel"></div>
-  <details class="lv-set"><summary>Timer and camera settings</summary>
+  <button class="lv-done" id="lvDone" hidden aria-pressed="false">Mark done</button>
+  <details class="lv-set"><summary>Shot timer settings</summary>
    <div class="meter" aria-hidden="true"><i id="lvLvl"></i><b id="lvThm"></b></div>
-   <label>Shot sensitivity — the bar should cross the white line on a shot, not on room noise<input type="range" id="lvSens" min="5" max="95"></label>
+   <label>Sensitivity — the bar should cross the white line on a shot, not on room noise<input type="range" id="lvSens" min="5" max="95"></label>
    <label class="chk"><input type="checkbox" id="lvRnd"> Random start delay (1.5–4 s)</label>
-   <label class="chk"><input type="checkbox" id="lvRec"> Record a clip of each string (camera on)</label>
-   <label>Mirror delay: <b id="lvDelV">3 s</b><input type="range" id="lvDelay" min="1" max="6" step="0.5"></label>
-   <p class="sm">Neighbouring lanes can set off the shot timer. Clips stay on this phone.</p>
+   <p class="sm">Shots from neighbouring lanes can register. Remove any wrong string with its ×, or type the right time when you save.</p>
   </details>
  </div>
 </div>
@@ -197,6 +189,7 @@
 <script src="js/packs/family.js"></script>
 <script src="js/core.js"></script>
 <script src="js/timer.js"></script>
+<script src="js/result.js"></script>
 <script src="js/train.js"></script>
 <script src="js/today.js"></script>
 <script src="js/range.js"></script>
