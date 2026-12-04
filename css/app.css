@@ -168,3 +168,6 @@ a.pk.buy{text-decoration:none;color:var(--ink)}a.pk.buy .go{font-weight:600;colo
 @media(min-width:900px){#moreNav{top:104px}}
 #s-more h2{scroll-margin-top:110px}
 .lifebox[hidden]{display:none!important}
+.cres{display:grid;gap:6px}.cres:empty{display:none}.cres button{justify-content:flex-start;text-align:left;flex-direction:column;align-items:flex-start;padding:8px 12px;min-height:52px;gap:2px}.cres button b{font-size:15px}.cres button span{font-weight:400;font-size:13px;color:var(--mut)}
+.seg2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.seg2 button{min-height:40px}.seg2 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#srcLine{color:var(--mut)}
