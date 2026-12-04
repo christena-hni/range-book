@@ -19,13 +19,15 @@ function rToday(){
  else if(!plan.parts.length&&plan.pre.length){const first=plan.pre.sort((a,b)=>a.start-b.start)[0];
   $('#tTitle').textContent=`Starts ${DAYN[first.start.getDay()]}, ${nice(ymd(first.start))}`;$('#tMeta').textContent='No drills yet. Get these ready before Week 1.';
   cards=`<div class="card"><h3>Before Week 1</h3><div class="items">${PRE.map(([k,l,s])=>it({k,label:l,sub:s,id:null},done)).join('')}</div></div>`}
- else if(!primary){$('#tTitle').textContent='Rest day';$('#tMeta').textContent='Recover. Glance at your skills or set next week’s par times.';cta=`<button class="big" data-go="#progress">See your skills</button>`}
+ else if(!primary){$('#tTitle').textContent=plan.skipped.length?'Skipped':'Rest day';$('#tMeta').textContent=plan.skipped.length?'Nothing lost — the next session picks up where you left off.':'Recover. Glance at your skills, or add a range trip if you get the chance.';cta=`<button class="big" data-go="#progress">See your skills</button>`}
  else{$('#tTitle').textContent=primary.title;$('#tMeta').textContent=primary.meta;
   const {n,dn}=prog(primary,done);pr=`<div class="prog"><i style="width:${n?dn/n*100:0}%"></i></div><div class="sm" style="color:#c9cdd2">${dn} of ${n} done</div>`;
   cta=primary===plan.range?`<button class="pri big" data-go="#range">${isToday?'Open range card':'See range card'}</button>`:`<button class="pri big" data-start="${primary.kind}">${dn&&dn<n?`Continue · ${dn}/${n}`:dn===n?'Run it again':'Start'}</button>`;
   for(const s of [plan.range,plan.dry,plan.family].filter(Boolean)){const {n:sn,dn:sd}=prog(s,done);const main=s===primary;
    cards+=`<div class="card sess"><div class="sh"><span class="kind k-${s.kind}">${KLAB[s.kind]}</span>${s.parts.map(x=>`<span class="pc">${esc(x.pack.short)}</span>`).join('')}<span class="mut sm" style="margin-left:auto">${sd}/${sn}</span></div>${main?'':`<h3>${esc(s.title)}</h3><p class="mut sm" style="margin:0 0 6px">${esc(s.meta)}</p>`}<div class="items">${s.items.map(i=>it(i,done)).join('')}</div>${s.parts.filter(x=>x.pack.gates&&x.pack.gates[x.ph]).map(x=>`<p class="sm gate2"><b>${esc(x.pack.short)}:</b> ${esc(x.pack.gates[x.ph].replace(/^(Gate|Goal|Ongoing): /,''))}</p>`).join('')}${main?'':s.kind==='range'||s.kind==='std'?`<button class="big" data-go="#range">Open range card</button>`:`<button class="big" data-start="${s.kind}">${sd&&sd<sn?`Continue · ${sd}/${sn}`:'Start'}</button>`}</div>`}
   if(plan.pre.length)cards+=`<p class="sm mut">${plan.pre.map(s=>`${esc(s.pack.short)} starts ${nice(ymd(s.start))}`).join(' · ')}</p>`}
+ if(ens.length&&!(!plan.parts.length&&plan.pre.length&&!plan.skipped.length)){cta+=`<button class="adjb" data-adjust="${key}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Adjust ${isToday?'today':'this day'} — skip, move or add a range trip</button>`}
+ if(plan.skipped.length)cards=`<div class="skipn">${plan.skipped.map(s=>`<span>${s.of==='family'?'Family talk':'Dry fire'} skipped</span>`).filter((v,i,a)=>a.indexOf(v)===i).join(' · ')}<button data-adjust="${key}">Change</button></div>`+cards;
  $('#tProg').innerHTML=pr;$('#tCta').innerHTML=cta;$('#tSessions').innerHTML=cards;
  $('#tCoach').innerHTML=isToday&&ens.length?coachCard():'';
  let streak=0,d=t;if(!act.has(ymd(d)))d=addDays(d,-1);while(act.has(ymd(d))){streak++;d=addDays(d,-1)}
@@ -40,6 +42,7 @@ $('#s-today').addEventListener('click',e=>{const c=e.target.closest('[data-k]');
  const o=e.target.closest('[data-open]');if(o){openDrill(o.dataset.open);return}
  const st=e.target.closest('[data-start]');if(st){startSession(view,st.dataset.start);return}
  const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}
+ const aj=e.target.closest('[data-adjust]');if(aj){openPlanAdjust(parse(aj.dataset.adjust));return}
  const ca=e.target.closest('[data-cadd]');if(ca){const pk=coachPick();if(pk){addExtra(today(),pk.drills);toast('Added to today’s dry fire')}return}
  const cs=e.target.closest('[data-cskip]');if(cs){lsSet('rb-coach-skip',ymd(today()));rToday()}});
 

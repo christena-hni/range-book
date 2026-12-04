@@ -59,6 +59,8 @@ Edit the files, bump `VERSION` in `sw.js`, and push to `main`. Installed copies 
 - **Progress** — skills radar with forecasts, log (string times, first-shot and best-time trends, linked target photos) and target photos with pattern tags.
 - **Gear** — Arsenal, print packets, shop list. Settings sit behind the gear icon in the header.
 
+**Schedule (2.2):** range days are "trips" on an adjustable rhythm (every week … once a month, or when I can). Any day can be skipped, moved or have a trip added (Today › Adjust, Range › Move / skip). Each course takes its range card on every Nth trip, so fewer trips spread the cards out instead of dropping them. Courses can hold a phase or repeat a week; Settings can push everything back a week.
+
 Code is split into `js/core.js`, `timer.js`, `train.js`, `today.js`, `range.js`, `progress.js`, `gear.js` and `main.js`; courses live in `js/packs/`.
 The shared result editor lives in `js/result.js`. Version 2.1 removed live video; any clips left on a phone are cleared on first launch.
 

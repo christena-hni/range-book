@@ -71,33 +71,49 @@ const WEEK=[1,2,3,4,5,6,0];
 const mins=s=>parseInt(String(s||'').replace(/[^\d].*$/,''),10)||0;
 let SES=null,LIVE_ON=false;
 function enrolled(){const c=S.cfg||{};const ps=c.packs;
- if(!ps||typeof ps!=='object')return PK.pistol?[{pack:PK.pistol,start:c.start||null,days:PK.pistol.defaultDays,rangeDay:PK.pistol.rangeDay,gun:''}]:[];
+ if(!ps||typeof ps!=='object')return PK.pistol?[{pack:PK.pistol,start:c.start||null,days:PK.pistol.defaultDays,rangeDay:PK.pistol.rangeDay,gun:'',phase:null}]:[];
  const on=id=>ps[id]&&!ps[id].off?ps[id]:null;
- return PACKS.filter(p=>on(p.id)).map(p=>{const e=ps[p.id];let rd=e.rangeDay!=null&&e.rangeDay!==''?+e.rangeDay:p.rangeDay;
-  if(grp(p)==='skill'){const core=on(p.firearm==='pcc'?'pcc':'pistol');if(core&&core.rangeDay!=null&&core.rangeDay!=='')rd=+core.rangeDay}
-  return{pack:p,start:e.start||null,days:Array.isArray(e.days)&&e.days.length?e.days.map(Number):p.defaultDays,rangeDay:rd,gun:e.gun||''}})}
+ return PACKS.filter(p=>on(p.id)).map(p=>{const e=ps[p.id];return{pack:p,start:e.start||null,days:Array.isArray(e.days)&&e.days.length?e.days.map(Number):p.defaultDays,rangeDay:rangeCfg().day,gun:e.gun||'',phase:e.phase?+e.phase:null}})}
+/* ---------- range trips: one shared, adjustable schedule ----------
+   Range days are "trips". The plan says how often (every week … monthly, or when I can) and on which day;
+   any date can be skipped or added. Each course takes its range card on every Nth trip of its own
+   (pistol every trip, PCC every other), so going less often spreads the cards out instead of losing them. */
+const CADENCE=[[1,'Every week'],[2,'Every 2 weeks'],[3,'Every 3 weeks'],[4,'Once a month'],[0,'When I can']];
+function rangeCfg(){const c=S.cfg||{};const r=c.range||{};const pd=c.packs&&c.packs.pistol&&c.packs.pistol.rangeDay!=null&&c.packs.pistol.rangeDay!==''?+c.packs.pistol.rangeDay:6;return{every:r.every!=null?+r.every:1,day:r.day!=null?+r.day:pd,anchor:r.anchor||null}}
+const schedOf=key=>(((S.cfg||{}).sched||{})[key])||{};
+function tripAnchor(){const r=rangeCfg();let a=parse(r.anchor);if(!a){const ss=Object.values((S.cfg||{}).packs||{}).filter(x=>x&&!x.off&&x.start).map(x=>x.start).sort();a=parse(ss[0]||(S.cfg||{}).start)||today()}const d=addDays(a,(r.day-a.getDay()+7)%7);return d}
+function isScheduledTrip(date){const r=rangeCfg();if(!r.every||date.getDay()!==r.day)return false;const n=Math.round((date-tripAnchor())/864e5/7);return n>=0&&n%r.every===0}
+function isTrip(date){const s=schedOf(ymd(date));if(s.range==='skip')return false;if(s.range==='add')return true;return isScheduledTrip(date)}
+let TRIPC={k:null,m:new Map()};
+function tripsBetween(a,b){const key=JSON.stringify([(S.cfg||{}).range,(S.cfg||{}).sched,(S.cfg||{}).packs,ymd(today())]);if(TRIPC.k!==key)TRIPC={k:key,m:new Map()};const mk=ymd(a)+'|'+ymd(b);if(TRIPC.m.has(mk))return TRIPC.m.get(mk);
+ let n=0;const r=rangeCfg();const seen=new Set();
+ if(r.every){let d=tripAnchor();while(d<=b){if(d>=a){const k=ymd(d);seen.add(k);if(schedOf(k).range!=='skip')n++}d=addDays(d,7*r.every)}}
+ for(const [k,v] of Object.entries((S.cfg||{}).sched||{}))if(v&&v.range==='add'&&!seen.has(k)){const d=parse(k);if(d>=a&&d<=b)n++}
+ TRIPC.m.set(mk,n);return n}
 function packCfg(){const c=S.cfg||{};if(c.packs&&typeof c.packs==='object')return JSON.parse(JSON.stringify(c.packs));return{pistol:{start:c.start||ymd(today()),days:PK.pistol.defaultDays,rangeDay:6}}}
 function setCfg(patch){const c={...(S.cfg||{}),...patch};if(c.packs&&c.packs.pistol&&c.packs.pistol.start)c.start=c.packs.pistol.start;S.cfg=c;Store.setCfg(c);renderAll()}
 function saveCfg(packs){setCfg({packs})}
 const kk=(p,k)=>p.legacyKeys?k:p.id+':'+k;
 const ID_RE=/\(([A-Z]{1,2}\d)\)/;
 const dayOrder=days=>days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7));
-function sessionFor(en,date){const p=en.pack;const st=parse(en.start)||today();
+function sessionFor(en,date,force){const p=en.pack;const st=parse(en.start)||today();
  if(date<st)return{pack:p,en,kind:'pre',start:st,wk:0,ph:1,items:[]};
- const wk=Math.floor((date-st)/864e5/7)+1,ph=p.phaseOfWeek(wk),dw=date.getDay();
- if(p.range&&p.range.length&&dw===en.rangeDay&&(wk-1)%p.rangeEvery===0){const n=Math.floor((wk-1)/p.rangeEvery)+1;const std=!!p.std&&n%Math.max(1,Math.round(p.stdEvery/p.rangeEvery))===0;const c=std?p.std:p.range[Math.min(ph,p.range.length)-1];
-  return{pack:p,en,wk,ph,kind:std?'std':'range',title:std?'Standards Day':'Range day',name:c.p,meta:c.r,card:c,items:c.rows.map((r,i)=>({k:kk(p,'r'+i),label:r[0].replace(/\s*\([A-Z]{1,2}\d\)/,''),sub:(+r[1]?r[1]+' rds':'setup'),rds:r[1],id:(r[0].match(ID_RE)||[])[1]||null,pack:p}))}}
+ const wk=Math.floor((date-st)/864e5/7)+1,ph=Math.min(en.phase||p.phaseOfWeek(wk),Math.max(...Object.keys(p.dry).map(Number),...(p.phases||[]).map(x=>x.n))),dw=date.getDay();const key=ymd(date),sc=schedOf(key);
+ if(p.range&&p.range.length&&(force||isTrip(date))){const n=tripsBetween(st,addDays(date,-1))+1;const ev=Math.max(1,Math.min(p.rangeEvery||1,8));
+  if((n-1)%ev===0){const m=Math.floor((n-1)/ev)+1;const std=!!p.std&&(sc.std==='on'||(sc.std!=='off'&&m%Math.max(1,Math.round(p.stdEvery/(p.rangeEvery||1)))===0));const c=std?p.std:p.range[Math.min(ph,p.range.length)-1];
+   return{pack:p,en,wk,ph,kind:std?'std':'range',title:std?'Standards Day':'Range day',name:c.p,meta:c.r,card:c,trip:m,items:c.rows.map((r,i)=>({k:kk(p,'r'+i),label:r[0].replace(/\s*\([A-Z]{1,2}\d\)/,''),sub:(+r[1]?r[1]+' rds':'setup'),rds:r[1],id:(r[0].match(ID_RE)||[])[1]||null,pack:p}))}}}
+ if(force)return null;
  const order=dayOrder(en.days);const di=order.indexOf(dw);if(di<0)return null;
+ const fam=grp(p)==='family';if(sc[fam?'family':'dry']==='skip')return{pack:p,en,wk,ph,kind:'skipped',of:fam?'family':'dry',items:[]};
  const list=p.dry[ph]||p.dry[Object.keys(p.dry).pop()];const s=list[((wk-1)*order.length+di)%list.length];
- const fam=grp(p)==='family';
  return{pack:p,en,wk,ph,kind:fam?'family':'dry',name:s[0],mins:mins(s[1]),title:(fam?'Family talk: ':'Dry fire: ')+s[0],meta:`${s[1]} · ${fam?'no real guns':'safety ritual first'}`,items:s[2].filter(id=>byId[id]).map(id=>({k:kk(p,id),label:`${id} ${byId[id].n}`,sub:byId[id].t,id,pack:p}))}}
-function daySessions(date){return enrolled().map(en=>sessionFor(en,date)).filter(Boolean)}
+function daySessions(date,force){return enrolled().map(en=>sessionFor(en,date,force)).filter(Boolean)}
 const RANK=p=>p.id==='ready'?0:grp(p)==='core'?1+(p.order||0)/100:2+(p.order||0)/100;
 const extrasFor=key=>(((S.cfg||{}).extra||{})[key]||[]).filter(id=>byId[id]);
 // One merged plan per day: a single dry-fire session, a single range day and a family card across every course.
-function dayPlan(date){const key=ymd(date);const ss=daySessions(date);const pre=ss.filter(s=>s.kind==='pre'),live=ss.filter(s=>s.kind!=='pre');
- const out={date,key,pre,parts:live,dry:null,range:null,family:null};
- const dry=live.filter(s=>s.kind==='dry').sort((a,b)=>RANK(a.pack)-RANK(b.pack));const ex=extrasFor(key);
+function dayPlan(date,force){const key=ymd(date);const ss=daySessions(date,force);const pre=ss.filter(s=>s.kind==='pre'),skipped=ss.filter(s=>s.kind==='skipped'),live=ss.filter(s=>s.kind!=='pre'&&s.kind!=='skipped');
+ const out={date,key,pre,skipped,parts:live,dry:null,range:null,family:null,trip:isTrip(date)};
+ const dry=live.filter(s=>s.kind==='dry').sort((a,b)=>RANK(a.pack)-RANK(b.pack));const ex=force?[]:extrasFor(key);
  if(dry.length||ex.length){const items=[...dry.flatMap(s=>s.items),...ex.map(id=>({k:'x:'+id,label:`${id} ${byId[id].n}`,sub:'Coach’s pick · '+byId[id].t,id,pack:drillPack[id],extra:true}))];
   const m=dry.reduce((a,s)=>a+(s.mins||0),0)+ex.length*5;const names=dry.filter(s=>s.pack.id!=='ready').map(s=>s.name);
   out.dry={kind:'dry',parts:dry,items,title:names.length?names.join(' + '):dry.length?dry[0].name:'Coach’s pick',meta:`~${m} min · ${items.length} drill${items.length===1?'':'s'}`,mins:m}}
@@ -107,7 +123,10 @@ function dayPlan(date){const key=ymd(date);const ss=daySessions(date);const pre=
  const fm=live.filter(s=>s.kind==='family');
  if(fm.length)out.family={kind:'family',parts:fm,items:fm.flatMap(s=>s.items),title:fm.map(s=>s.name).join(' + '),meta:`${fm.reduce((a,s)=>a+(s.mins||0),0)} min · no real guns`};
  return out}
-function nextRange(from,limit=84){for(let i=0;i<limit;i++){const d=addDays(from||today(),i);const p=dayPlan(d);if(p.range)return p}return null}
+function nextRange(from,limit=120){for(let i=0;i<limit;i++){const d=addDays(from||today(),i);if(!isTrip(d))continue;const p=dayPlan(d);if(p.range)return p}return null}
+// What the range card would be if you went on this date (used for "when I can" and ad-hoc trips).
+function tripPlan(date){const p=dayPlan(date,true);return p.range?p:null}
+function setSched(key,patch){const sc={...((S.cfg||{}).sched||{})};const v={...(sc[key]||{}),...patch};for(const k of Object.keys(v))if(v[k]==null)delete v[k];if(Object.keys(v).length)sc[key]=v;else delete sc[key];setCfg({sched:sc})}
 function activeDays(){const set=new Set();for(const [k,v] of Object.entries(S.done))if(v&&v.length)set.add(k);for(const x of S.log)if(x.d)set.add(x.d);return set}
 function addExtra(date,ids){const key=ymd(date);const ex={...((S.cfg||{}).extra||{})};const cut=ymd(addDays(today(),-14));for(const k of Object.keys(ex))if(k<cut)delete ex[k];ex[key]=[...new Set([...(ex[key]||[]),...ids])].slice(0,6);setCfg({extra:ex})}
 function curPhase(en){const s=sessionFor(en,today());return s&&s.kind!=='pre'?s.ph:1}

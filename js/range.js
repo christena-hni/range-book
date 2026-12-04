@@ -8,21 +8,29 @@ function packList(p){const out=[];const byFa={};
  const ids=new Set(p.parts.map(s=>s.pack.id));if(ids.has('pistol')||ids.has('onehand'))out.push('Holster and stiff belt');if(ids.has('malf'))out.push('Dummy rounds (have someone else load them)');if(ids.has('lowlight'))out.push('Handheld light, weapon light');if(ids.has('decide'))out.push('Decision targets');
  const tg=new Set();for(const s of p.parts){const t=s.pack.targets||{};for(const k of (s.kind==='std'?t.std:t[s.ph])||[])tg.add(k)}if(tg.size)out.push('Targets: '+[...tg].map(k=>TGT[k]?TGT[k].name:k).join(', '));
  out.push('Lead wipes, tourniquet, stapler or tape');return out}
-function rRange(){const t=today();const p=nextRange(t);const el=$('#rgNext');
- if(!p){el.innerHTML=`<div class="card rcard"><div class="kick2">No range day on the calendar</div><h2>Free practice</h2><p class="mut sm" style="margin-top:0">Add a course with range days under Train, or just go live: the timer, camera and log work without a plan.</p><button class="pri big" data-live="free">Go live</button></div>`;$('#rgPrep').innerHTML='';return}
- const isT=p.key===ymd(t);const done=S.done[p.key]||[];const R=p.range;const n=R.items.length,dn=R.items.filter(i=>done.includes(i.k)).length;
- el.innerHTML=`<div class="card rcard"><div class="kick2">${isT?'Today':`${DAYN[p.date.getDay()]} · ${nice(p.key)}`}</div><h2>${esc(R.title)}</h2><p class="mut" style="margin:0 0 10px">${esc(R.meta)}${dn?` · ${dn}/${n} done`:''}</p>
+// The card the Range tab shows: the next planned trip, or — with no trip planned — what you'd run if you went today.
+function rangeNow(){const t=today();const p=nextRange(t,rangeCfg().every?120:1);if(p)return{p,hypo:false};const h=tripPlan(t);return h?{p:h,hypo:true}:{p:null,hypo:false}}
+function goingToday(){const t=today();const {p,hypo}=rangeNow();if(!p)return null;const k=ymd(t);if(p.key===k&&!hypo)return p;addTrip(k,!hypo&&p.key!==k&&p.date-t<7*864e5?p.key:null);return dayPlan(t)}
+function rRange(){const t=today();const {p,hypo}=rangeNow();const el=$('#rgNext');
+ const cad=`<div class="cadl"><span>Range trips: <b>${esc(cadName())}</b></span><button class="mini" data-cad="1">Change</button></div>`;
+ if(!p){el.innerHTML=cad+`<div class="card rcard"><div class="kick2">No range courses yet</div><h2>Free practice</h2><p class="mut sm" style="margin-top:0">Add a course under Train, or just go live: the shot timer and log work without a plan.</p><button class="pri big" data-live="free">Go live</button></div>`;$('#rgPrep').innerHTML='';return}
+ const isT=p.key===ymd(t)&&!hypo;const key=hypo?ymd(t):p.key;const done=S.done[key]||[];const R=p.range;const n=R.items.length,dn=R.items.filter(i=>done.includes(i.k)).length;
+ el.innerHTML=cad+`<div class="card rcard"><div class="rc-top"><div class="kick2">${hypo?'Your next trip — whenever you go':isT?'Today':`${DAYN[p.date.getDay()]} · ${nice(p.key)}`}</div>${hypo?'':`<button class="mini" data-adjust="${p.key}">Move / skip</button>`}</div><h2>${esc(R.title)}</h2><p class="mut" style="margin:0 0 10px">${esc(R.meta)}${dn?` · ${dn}/${n} done`:''}</p>
+ ${hypo||isT?'':`<button class="big" data-going="1" style="margin-bottom:6px">Going today instead</button>`}
  ${R.parts.map(s=>{const rd=s.items.reduce((a,i)=>a+(+i.rds||0),0);return`<div class="rpart"><div class="rp-h"><span class="pc">${esc(s.pack.short)}</span><b>${esc(s.name||s.title)}</b><span class="mut sm">${rd} rds</span></div><div class="items">${s.items.map(i=>it({...i,pack:null},done)).join('')}</div></div>`}).join('')}
  <div class="rtot"><span>Total</span><b>${R.rds} rounds</b></div>
- <button class="pri big lv-start" data-live="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>Go live</button>
+ <button class="pri big lv-start" data-live="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>${hypo||!isT?'I’m at the range — go live':'Go live'}</button>
  <div class="row" style="margin-top:8px"><button data-rprint="1">Print this packet</button><button data-rlog="1">Log a result</button></div></div>`;
- const st=lsGet('rb-prep',{});const ck=st.k===p.key?st.c||[]:[];const list=[...packList(p),...PREP];
+ const st=lsGet('rb-prep',{});const ck=st.k===key?st.c||[]:[];const list=[...packList(p),...PREP];
  $('#rgPrep').innerHTML=`<h3>Pack and check</h3>${list.map((x,i)=>`<label class="chk"><input type="checkbox" data-pp="${i}" ${ck.includes(i)?'checked':''}> ${esc(x)}</label>`).join('')}`;
- $('#rgPrep').onchange=()=>lsSet('rb-prep',{k:p.key,c:$$('[data-pp]:checked',$('#rgPrep')).map(x=>+x.dataset.pp)})}
-$('#s-range').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(c){const p=nextRange(today());if(!p)return;const cur=[...(S.done[p.key]||[])];const k=c.dataset.k;api.setDone(p.key,cur.includes(k)?cur.filter(x=>x!==k):[...cur,k]);rRange();return}
+ $('#rgPrep').onchange=()=>lsSet('rb-prep',{k:key,c:$$('[data-pp]:checked',$('#rgPrep')).map(x=>+x.dataset.pp)})}
+$('#s-range').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(c){let {p,hypo}=rangeNow();if(!p)return;if(hypo)p=goingToday();const cur=[...(S.done[p.key]||[])];const k=c.dataset.k;api.setDone(p.key,cur.includes(k)?cur.filter(x=>x!==k):[...cur,k]);rRange();return}
  const o=e.target.closest('[data-open]');if(o){openDrill(o.dataset.open);return}
- const l=e.target.closest('[data-live]');if(l){openLive(l.dataset.live==='plan'?{plan:nextRange(today())}:{});return}
- const pr=e.target.closest('[data-rprint]');if(pr){const p=nextRange(today());if(p)save(`${p.range.title} ${p.key}`,rangePacket(p),'print');return}
+ const l=e.target.closest('[data-live]');if(l){if(l.dataset.live==='plan'){const p=goingToday();openLive(p?{plan:p}:{})}else openLive({});return}
+ if(e.target.closest('[data-going]')){goingToday();toast('Moved to today');rRange();return}
+ if(e.target.closest('[data-cad]')){openRangeSched();return}
+ const aj=e.target.closest('[data-adjust]');if(aj){openPlanAdjust(parse(aj.dataset.adjust));return}
+ const pr=e.target.closest('[data-rprint]');if(pr){const {p}=rangeNow();if(p)save(`${p.range.title} ${p.key}`,rangePacket(p),'print');return}
  if(e.target.closest('[data-rlog]')){openLogForm({});return}
  const tl=e.target.closest('[data-tool]');if(tl)openTool(tl.dataset.tool)});
 function openTool(k){if(k==='shot')openSheet('Shot timer',timerHTML(2.5,null,'mic'),b=>mountTimer(b.querySelector('.tmr')));

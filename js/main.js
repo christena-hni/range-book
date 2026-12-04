@@ -5,7 +5,7 @@ $('#gearTbl').innerHTML=GEAR.map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[1]}</td>
 function applyTheme(){const t=lsGet('rb-theme','auto');if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=t;$$('#themeSeg [data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===t))}
 $('#themeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;lsSet('rb-theme',b.dataset.th);applyTheme()});
 applyTheme();
-$('#verTxt').textContent='version 2.1';
+$('#verTxt').textContent='version 2.2';
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 if(NATIVE){document.documentElement.classList.add('native');const ib=$('#installBox');if(ib)ib.hidden=true}
 
@@ -26,7 +26,9 @@ function route(){let h=location.hash.slice(1);if(LEGACY[h])h=LEGACY[h];let [scr,
 addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const b=e.target.closest('.subnav [data-sv]');if(!b)return;const scr=b.closest('.scr').id.slice(2);location.hash=`#${scr}/${b.dataset.sv}`});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawCharts,150)});
-function renderAll(){rToday();rRange();rCourses();rSkills();rLog();rPhotos();rArsenal();rPrint();rAcct()}
+function rSched(){const ens=enrolled();$('#schedBox').innerHTML=`<p style="margin-top:0">Range trips: <b>${esc(cadName())}</b></p><p class="sm mut">Dry-fire days: ${ens.filter(e=>grp(e.pack)!=='family').map(e=>`${esc(e.pack.short)} ${e.days.map(d=>DAYN[d].slice(0,3)).join(' ')}`).join(' · ')||'—'}. Change them per course under Train.</p><div class="row"><button data-sch="cad">Range schedule</button><button data-sch="push">Busy week? Push everything back a week</button></div><p class="sm mut" style="margin-bottom:0">For a single day, use Adjust on Today. To slow one course down, open it under Train › Pace.</p>`}
+$('#schedBox').addEventListener('click',e=>{const b=e.target.closest('[data-sch]');if(!b)return;if(b.dataset.sch==='cad')openRangeSched();else{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Tap again — every course moves out 7 days';return}pushBack(enrolled().map(x=>x.pack.id));toast('Every course pushed back a week')}});
+function renderAll(){rToday();rRange();rCourses();rSkills();rLog();rPhotos();rArsenal();rPrint();rAcct();rSched()}
 /* ================= ACCOUNT + BACKUP ================= */
 function ago(iso){if(!iso)return'never';const s=(Date.now()-new Date(iso))/1000;return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':nice(ymd(new Date(iso)))}
 function rAcct(){const st=Store.status();const el=$('#acct'),dot=$('#syncDot');

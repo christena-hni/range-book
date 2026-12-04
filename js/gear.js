@@ -74,7 +74,7 @@ function packBook(p){const sch=Object.keys(p.dry).map(ph=>`<h3>Phase ${ph}: ${es
  const rc=[...(p.range||[]),...(p.std?[p.std]:[])].map(c=>`<h3>${esc(c.p)} <span class="tag">${esc(c.r)}</span></h3><table><tbody>${c.rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>`).join('');
  const dr=Object.keys(p.cats).map(c=>`<h3>${esc(p.cats[c])}</h3>`+p.drills.filter(d=>p.catOf(d)===c).map(d=>`<details open><summary>${d.id} · ${esc(d.n)} <span class="mut">(${esc(d.w)} · ${esc(d.t)})</span></summary>${drillBody(d)}</details>`).join('')).join('');
  return`<div class="pg"><h1>${esc(p.title)}</h1><p>${esc(p.summary)}</p><p class="mut">${esc(p.needs)}</p><h2>Roadmap</h2>${p.phases.map(x=>`<div class="ph"><b>${esc(x.weeks)} · ${esc(x.title)}</b><br>${esc(x.desc)}<br><i>Gate:</i> ${esc(x.gate)}</div>`).join('')}<h2>Dry-fire sessions</h2>${sch}${rc?'<h2>Range day cards</h2>'+rc:''}</div><div class="pg"><h2>Fundamentals</h2>${p.fundHTML}<h2>Standards</h2>${p.stdHTML}</div><div class="pg"><h2>Drills</h2>${dr}</div>`}
-function packets(){const out=[];const nr=nextRange(today());
+function packets(){const out=[];const nr=rangeNow().p;
  if(nr)out.push({k:'next',t:`${nr.range.title} packet · ${nice(nr.key)}`,d:`Merged card for ${nr.range.parts.map(s=>s.pack.short).join(' + ')} (${nr.range.meta}) plus its targets`,b:()=>rangePacket(nr)});
  if(enrolled().some(e=>grp(e.pack)!=='family'))out.push({k:'week',t:'This week’s dry-fire sheet',d:'Every course’s drills for this week on one page, plus the dry-fire target',b:()=>dryWeekAll()+tPage('dry')});
  for(const en of enrolled()){const p=en.pack,ph=curPhase(en);const g=grp(p);
