@@ -1,0 +1,8 @@
+{
+  "appId": "com.christen.rangebook",
+  "appName": "Range Book",
+  "webDir": "www",
+  "backgroundColor": "#1f2328",
+  "ios": { "contentInset": "never", "limitsNavigationsToAppBoundDomains": false },
+  "android": { "allowMixedContent": false }
+}

@@ -68,6 +68,7 @@ const PHASES=[{"n": 1, "weeks": "Weeks 1–3", "title": "Foundation", "desc": "G
   phaseOfWeek:wk=>wk<=3?1:wk<=6?2:wk<=10?3:wk<=14?4:5,
   range:RANGE.slice(0,5), std:RANGE[5],
   targets:{1:['zero','dot12'],2:['card','dot12'],3:['card','dots'],4:['l3','t3'],5:['zero','l3','t3'],std:['card','l3'],dry:['dry']},
-  par:PAR, cue:CUE, fundHTML:FUND, stdHTML:STD, legacyKeys:true
+  par:PAR, cue:CUE, fundHTML:FUND, stdHTML:STD, legacyKeys:true, group:'core',
+  radar:[{key:'draw',label:'Draw–rack',drills:['D3'],metric:'best',lv:[3.0,2.4,2.0],fix:['D1','D3']},{key:'drawc',label:'Draw',drills:['D2'],metric:'best',lv:[2.0,1.5,1.2],fix:['D1','D2']},{key:'splits',label:'Splits',drills:['S1'],metric:'avg',lv:[.35,.25,.20],fix:['F4','S1']},{key:'strings',label:'5-shot string',drills:['S3'],metric:'best',lv:[2.5,1.8,1.4],fix:['S3','F4']},{key:'trans',label:'Transitions',drills:['T2'],metric:'avg',lv:[.45,.35,.25],fix:['T1','T5']},{key:'acc',label:'Accuracy',drills:'*',metric:'grp15',lv:[4,3,2],fix:['F2','F3']},{key:'life',label:'Lifecycle',drills:['B1'],metric:'best',lv:[5.5,4.5,3.8],fix:['B1','T1']}]
 });
 })();

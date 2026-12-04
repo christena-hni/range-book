@@ -3,7 +3,7 @@
 // and the user is signed in, changed records are pushed and newer ones pulled.
 (function () {
   'use strict';
-  const DB_NAME = 'rangebook', DB_VER = 1, BUCKET = 'targets';
+  const DB_NAME = 'rangebook', DB_VER = 2, BUCKET = 'targets';
   const KINDS = ['entry', 'photo', 'done', 'cfg', 'gun'];
   const cfg = window.RB_CONFIG || {};
   let idb = null, sb = null, user = null, syncing = false, again = false, timer = null;
@@ -22,6 +22,7 @@
         if (!d.objectStoreNames.contains('rec')) d.createObjectStore('rec', { keyPath: 'id' });
         if (!d.objectStoreNames.contains('blob')) d.createObjectStore('blob', { keyPath: 'id' });
         if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'k' });
+        if (!d.objectStoreNames.contains('clips')) d.createObjectStore('clips', { keyPath: 'id' });
       };
       r.onsuccess = () => res(r.result);
       r.onerror = () => rej(r.error);
@@ -201,6 +202,18 @@
     return n;
   }
 
+  /* ---------- video clips (this device only, never synced) ---------- */
+  const curls = new Map();
+  async function clipList() { await ready; const a = await all('clips'); return a.map(c => ({ ...c.meta, id: c.id, size: c.blob ? c.blob.size : 0, type: c.blob ? c.blob.type : '' })).sort((x, y) => (y.ts || 0) - (x.ts || 0)); }
+  async function addClip(blob, m, keep = 24) {
+    await ready; const id = uuid(); await put('clips', { id, blob, meta: { ...m, ts: Date.now() } });
+    const list = await clipList(); for (const c of list.slice(keep)) await delClip(c.id);
+    return id;
+  }
+  async function clipURL(id) { await ready; if (curls.has(id)) return curls.get(id); const c = await get('clips', id); if (!c || !c.blob) return null; const u = URL.createObjectURL(c.blob); curls.set(id, u); return u; }
+  async function delClip(id) { await ready; const u = curls.get(id); if (u) { URL.revokeObjectURL(u); curls.delete(id); } await del('clips', id); }
+  async function clipBlob(id) { await ready; const c = await get('clips', id); return c ? c.blob : null; }
+
   /* ---------- public API ---------- */
   window.Store = {
     init,
@@ -224,6 +237,7 @@
     async addPhoto(blob, m) { await ready; const id = uuid(); await put('blob', { id, blob }); await write({ id, kind: 'photo', data: clean(m), deleted: false }); return id; },
     async delPhoto(id) { await ready; const r = R.get(id); if (!r) return; dropURL(id); await del('blob', id); await write({ ...r, data: { ...r.data }, deleted: true }); },
     photoURL,
+    clips: clipList, addClip, clipURL, delClip, clipBlob,
     sync,
     async signIn(email, password) { const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error; },
     async signUp(email, password) { const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.href.split('#')[0] } }); if (error) throw error; return data; },

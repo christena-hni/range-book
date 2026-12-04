@@ -50,3 +50,18 @@ Edit the files, bump `VERSION` in `sw.js`, and push to `main`. Installed copies 
 
 ## Backups
 **Plan → Setup and sync → Export backup** saves your log, checkmarks and settings as JSON; **Import backup** merges one back in. Photos are backed up by sync, not by the JSON export.
+
+## Version 2 layout
+
+- **Today** — one merged session per day across every course (dry fire, range day, family talk), plus Coach's pick.
+- **Train** — courses (core, skill add-ons, family) and the drill library.
+- **Range** — the merged range card, pack-and-check list, tools (shot timer, par timer, random call, video mirror) and **live mode**: camera + shot timer on one stream, auto-saved clips with shot marks, slow-motion replay, voice entry.
+- **Progress** — skills radar with forecasts, log, target photos (with pattern tags) and video clips.
+- **Gear** — Arsenal, print packets, shop list. Settings sit behind the gear icon in the header.
+
+Code is split into `js/core.js`, `timer.js`, `train.js`, `today.js`, `range.js`, `progress.js`, `gear.js` and `main.js`; courses live in `js/packs/`.
+Video clips are stored only on the device (IndexedDB `clips`, last 24).
+
+## Native app
+
+See `native/README.md` to build an iOS or Android app from the same code with Capacitor.

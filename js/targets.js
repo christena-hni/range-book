@@ -17,6 +17,15 @@ function tDry(){let g='';[1.6,5.5,9.4].forEach((x,i)=>{g+=circ(x,2.7,1.25,{w:0.0
 function tOffset(){let g='';[[1.6,'3 yd'],[3.25,'5 yd'],[4.9,'7 yd'],[6.55,'10 yd']].forEach(([x,l])=>{g+=`<rect x="${x-0.5}" y="1.6" width="1" height="1" fill="none" stroke="${BK}" stroke-width="0.04"/><circle cx="${x}" cy="2.1" r="0.08" fill="${OR}"/>`+lbl(x,1.45,l,0.2);for(let k=1;k<=4;k++)g+=`<line x1="${x-0.5}" x2="${x+0.5}" y1="${2.6+k*0.5}" y2="${2.6+k*0.5}" stroke="#bbb" stroke-width="0.01"/>`;g+=`<text x="${x}" y="5.0" font-size="0.12" text-anchor="middle" fill="#555">lines every 0.5″</text>`;g+=`<text x="${x-0.5}" y="5.5" font-size="0.14" fill="${BK}">Offset: ____″ low</text>`});
  g+=`<rect x="2.75" y="6.4" width="3" height="3" fill="none" stroke="${BK}" stroke-width="0.04"/><rect x="4.05" y="7.7" width="0.4" height="0.4" fill="${OR}"/>`+lbl(4.25,6.25,'Zero box (2″ grid inside 3″)',0.18);for(let k=1;k<3;k++){g+=`<line x1="${2.75+k}" x2="${2.75+k}" y1="6.4" y2="9.4" stroke="#bbb" stroke-width="0.01"/><line x1="2.75" x2="5.75" y1="${6.4+k}" y2="${6.4+k}" stroke="#bbb" stroke-width="0.01"/>`}
  return T(8.5,11,g,'OFFSET & ZERO · long guns','Aim the dot at each orange center; the bullet lands low up close. Write the offset under each box. Zero box: 5 shots, find center, adjust.')}
+function tDecide(){let g='';const shp=(k,x,y,r,solid)=>{const f=solid?BK:'none',w=solid?0:0.06;if(k==='c')return circ(x,y,r,{f,s:BK,w:solid?0.01:0.06});if(k==='s')return`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" fill="${f}" stroke="${BK}" stroke-width="${solid?0.01:0.06}"/>`;const h=r*1.15;return`<polygon points="${x},${y-h} ${x+h*1.0},${y+h*0.8} ${x-h*1.0},${y+h*0.8}" fill="${f}" stroke="${BK}" stroke-width="${solid?0.01:0.06}"/>`};
+ let n=1;[[2.75,true],[5.95,false]].forEach(([y,solid])=>{['c','s','t'].forEach((k,i)=>{const x=2.1+i*3.4;g+=shp(k,x,y,1.05,solid)+`<circle cx="${x}" cy="${y+(k==='t'?0.25:0)}" r="0.12" fill="${OR}"/>`+lbl(x-1.45,y-0.85,n,0.3,'middle');n++})});
+ g+=`<text x="0.6" y="7.65" font-size="0.16">Calls: a number (“4”), a shape and fill (“hollow triangle”), or “No shoot” — present, finger straight, hold.</text>`;
+ return T(11,8.5,g,'DECISION · shapes, fills and numbers','Use with Random call › Decision, or a partner calling. Shoot only what’s called. Print at 100%.')}
+function tFam(){let g='';const st=[['STOP','Freeze where you are.'],['DON’T TOUCH','Not even to move it.'],['LEAVE','Get away from it.'],['TELL AN ADULT','Right away.']];
+ g+=`<text x="4.25" y="1.75" font-size="0.62" font-weight="700" text-anchor="middle" fill="${BK}">If you find a gun</text>`;
+ st.forEach(([h,t],i)=>{const y=2.85+i*1.85;g+=`<circle cx="1.6" cy="${y}" r="0.6" fill="${OR}"/>`+lbl(1.6,y+0.2,i+1,0.6,'middle','#fff')+`<text x="2.55" y="${y+0.05}" font-size="0.58" font-weight="700" fill="${BK}">${h}</text><text x="2.57" y="${y+0.5}" font-size="0.26" fill="#444">${t}</text>`});
+ g+=`<text x="4.25" y="10.05" font-size="0.22" text-anchor="middle" fill="${BK}">Even if it looks like a toy. You will never be in trouble for telling.</text>`;
+ return T(8.5,11,g,'','Family safety poster · for the fridge or the kids’ rooms')}
 const RB_TARGETS={
  zero:{name:'Zero & Groups',desc:'Zero at 15 yd; slow-fire groups.',fn:tZero,o:'p',paper:'Letter · 24–32 lb paper; 65 lb cardstock if your lane has strong fans'},
  dot12:{name:'12-Dot fundamentals',desc:'Phase 1 warm-up; instructions printed.',fn:t12,o:'p',paper:'Letter · 65 lb cardstock holds up best'},
@@ -25,6 +34,8 @@ const RB_TARGETS={
  card:{name:'Card & Circle',desc:'Pairs, draws, 5-shot strings, Bill drill.',fn:tCard,o:'p',paper:'Letter · 24–32 lb paper'},
  dots:{name:'Shrinking dots',desc:'Precision ladder for 7–15 yd.',fn:tDots,o:'p',paper:'Letter · 24–32 lb paper'},
  offset:{name:'Offset & zero (long guns)',desc:'Close-range offset at 3–10 yd plus a zero box.',fn:tOffset,o:'p',paper:'Letter · 24–32 lb paper; cardstock under fans'},
+ decide:{name:'Decision',desc:'Shapes, fills and numbers for called-target drills.',fn:tDecide,o:'l',paper:'Letter, landscape · 24–32 lb paper'},
+ fam:{name:'Four Steps poster',desc:'Family safety poster — not a target.',fn:tFam,o:'p',paper:'Letter · any paper; cardstock lasts on the fridge',kind:'poster'},
  dry:{name:'Dry-fire 3-up',desc:'Home transitions and random call.',fn:tDry,o:'l',paper:'Letter, landscape · any paper (never live fire)'}
 };
 const RB_BUY=[
