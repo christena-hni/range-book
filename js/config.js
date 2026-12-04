@@ -1,8 +1,7 @@
 // Range Book configuration.
 // Leave both values empty to run fully offline on one device.
-// To sync, paste your Supabase project's URL and anon (publishable) key.
-// The anon key is meant to be public; row-level security keeps each user's data private.
+// The anon/publishable key is meant to be public; row-level security keeps each user's data private.
 window.RB_CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: ''
+  SUPABASE_URL: 'https://yxdkdpqsfhpxkwwwglow.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_QOYJZ-Lh4XvjUbYiq7xn9Q_bxuPeHx6'
 };

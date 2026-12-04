@@ -1,5 +1,5 @@
 // Range Book service worker: app shell works offline; data calls go to the network.
-const VERSION = 'rb-1.0.0';
+const VERSION = 'rb-1.0.1';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/config.js', 'js/store.js', 'js/app.js', 'vendor/supabase.js',
