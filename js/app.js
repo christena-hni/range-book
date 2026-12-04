@@ -390,6 +390,6 @@ $('#impIn').addEventListener('change',async()=>{const f=$('#impIn').files[0];if(
 /* ================= START ================= */
 Store.onChange(()=>{pull();renderAll()});
 (async()=>{try{await Store.init()}catch(e){toast('Storage unavailable: '+((e&&e.message)||e))}pull();renderAll()})();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!reloaded){reloaded=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}
 
 }
