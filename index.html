@@ -23,8 +23,8 @@
  <a href="#drills"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg>Drills</a>
  <a href="#log"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3.5-4 3 2.5L19 8"/></svg>Log</a>
  <a href="#photos"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Targets</a>
- <a href="#print"><svg viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4.5v-8h15v8H17"/><rect x="7" y="14" width="10" height="6"/></svg>Print</a>
- <a href="#plan"><svg viewBox="0 0 24 24"><path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></svg>Plan</a>
+ <a href="#arsenal"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M8 7V5h8v2M3 12h18"/></svg>Arsenal</a>
+ <a href="#more"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/></svg>More</a>
 </nav>
 
 <main>
@@ -32,14 +32,12 @@
  <div class="hero">
   <div class="wstrip" id="wstrip"></div>
   <div><div class="kick" id="tKick">Today</div><h2 id="tTitle">Loading…</h2><div class="meta" id="tMeta"></div></div>
-  <div class="prog" aria-hidden="true"><i id="tProg" style="width:0"></i></div>
-  <button class="pri big" id="startBtn">Start session</button>
  </div>
- <div class="items" id="tItems"></div>
- <div class="gate" id="tGate"></div>
+ <div id="tSessions"></div>
+ <div id="tDue" style="margin-top:12px"></div>
  <div class="tiles" id="tiles"></div>
  <div class="tile" style="padding:16px">
-  <b style="font-size:22px">Random call</b><span>For drill T5: shoot targets in this order. Eyes first, gun follows.</span>
+  <b style="font-size:22px">Random call</b><span>For transition drills: shoot targets in this order. Eyes first, gun follows.</span>
   <div class="seq" id="seq" aria-live="polite">—</div>
   <div class="row"><button id="seq3">3 targets</button><button id="seq5">5 targets</button></div>
  </div>
@@ -49,7 +47,8 @@
 <section class="scr" id="s-drills" aria-label="Drills">
  <h2>Drills</h2>
  <div class="search"><input type="search" id="dq" placeholder="Search drills (e.g. rack, pair, transition)" aria-label="Search drills"></div>
- <div class="chips" id="chips" role="group" aria-label="Filter drills"></div>
+ <div class="chips" id="pchips" role="group" aria-label="Course"></div>
+ <div class="chips" id="chips" role="group" aria-label="Where"></div>
  <div class="dl" id="dlist"></div>
 </section>
 
@@ -75,100 +74,38 @@
  <p class="sm mut" id="photoNote"></p>
 </section>
 
-<section class="scr" id="s-print" aria-label="Print packets">
- <h2>Print packets</h2>
- <p class="mut sm" style="margin-top:0">Each packet downloads as a page you open and print. Print at <b>100% / actual size</b> (not “fit to page”) so target inches stay true.</p>
- <div class="packs" id="packs"></div>
- <h3 style="margin-top:22px">Single targets</h3>
- <div class="packs" id="tpacks"></div>
- <h3 style="margin-top:22px">Worth buying</h3>
- <table class="stack"><thead><tr><th>Target</th><th>Use it for</th></tr></thead><tbody>
-  <tr><td>3×5 index cards + 8″ paper plates</td><td>The cheapest real standard: card for pairs and precision, plate for Bill drills and draws.</td></tr>
-  <tr><td>Reactive splatter targets (e.g., Shoot-N-C)</td><td>Hits show bright from the firing line at 15 yd, so you can see a group forming without running the carrier back.</td></tr>
-  <tr><td>NRA B-8 repair centers</td><td>Slow-fire groups at 15 and 25 yd.</td></tr>
-  <tr><td>USPSA / IDPA cardboard targets</td><td>At the club: wide arrays and transitions on full-size targets.</td></tr>
-  <tr><td>Large paper (23×35″) or a cardboard backer</td><td>If your lane allows, tape three targets across it for wider transitions.</td></tr>
- </tbody></table>
-
+<section class="scr" id="s-arsenal" aria-label="Arsenal">
+ <h2>Arsenal</h2>
+ <p class="mut sm" style="margin-top:0">Round counts come from your log. Set a cleaning interval and the battery date on optics to get reminders on Today.</p>
+ <div class="row" style="margin-bottom:12px"><button class="pri" id="addGun">+ Add item</button><button id="seedGun">Add my setups</button></div>
+ <div id="arsList"></div>
 </section>
 
-<section class="scr" id="s-plan" aria-label="Plan">
- <div class="lifebox noprint">
+<section class="scr" id="s-more" aria-label="More">
+ <div class="chips" id="moreNav"><button data-go="m-courses">Courses</button><button data-go="m-plan">Plan</button><button data-go="m-print">Print</button><button data-go="m-gear">Gear and safety</button><button data-go="m-setup">Setup and sync</button></div>
+ <h2 id="m-courses">Courses</h2>
+ <p class="mut sm" style="margin-top:0">Each course adds its own sessions to Today on the days you pick. Run them side by side.</p>
+ <div id="courses"></div>
+ <h2 id="m-plan" style="margin-top:28px">Plan</h2>
+ <div class="chips" id="planChips" role="group" aria-label="Course"></div>
+ <div class="lifebox noprint" id="lifeWrap">
   <h2 style="color:#fff;margin:0">Draw. Rack. Dot. <span style="color:var(--or)">Press.</span></h2>
   <p class="sm" style="color:#c9cdd2;margin:.3em 0 0">The whole plan trains this timeline: draw, rack, find the dot, pair on three targets.</p>
   <div class="fig" id="life" role="img" aria-label="Lifecycle timeline: draw 0.5 s, rack 0.7 s, dot and first press 0.7 s, then pairs on left, center and right targets with 0.25 s splits and 0.35 s transitions, finishing at 3.35 s."></div>
   <div class="legend"><span><i style="background:#8b929b"></i>Draw 0.5 s</span><span><i style="background:#c9b07a"></i>Rack 0.7 s</span><span><i style="background:#ff5a1f"></i>Dot + press 0.7 s</span><span><i style="background:#f1f2f3"></i>Splits .25 · transitions .35</span><span>Advanced pace 3.35 s; start near 5.5 s</span></div>
  </div>
- <details class="acc" open><summary>Roadmap</summary><div><p class="mut sm">Move on when you pass the gate, not when the calendar says so.</p><div class="phases" id="phases">
-  <div class="ph" data-p="1"><div class="w">Weeks 1–3</div><h3>1 · Foundation</h3><p>Grip, trigger press, red-dot presentation, zero. Slow and perfect.</p><div class="gate"><b>Gate:</b> 5-shot group ≤3″ at 7 yd, slow fire. Wall drill 10/10 with no dot movement.</div></div>
-  <div class="ph" data-p="2"><div class="w">Weeks 4–6</div><h3>2 · The draw</h3><p>Draw by the numbers, then draw–rack–shoot as one motion. Reholster discipline.</p><div class="gate"><b>Gate:</b> Dry draw–rack–press ≤2.5 s, 5 of 5 clean. Live: first hit in 8″ at 7 yd ≤3.0 s.</div></div>
-  <div class="ph" data-p="3"><div class="w">Weeks 7–10</div><h3>3 · Speed on one target</h3><p>Controlled pairs, 5-shot rhythm, Bill drill. Find your speed limit.</p><div class="gate"><b>Gate:</b> Pairs at 0.30 s splits in a 3×5 at 7 yd. 5 shots in 6″ in ≤2.5 s from ready.</div></div>
-  <div class="ph" data-p="4"><div class="w">Weeks 11–14</div><h3>4 · Transitions</h3><p>Left-to-right, right-to-left, back-and-forth, center-out. Eyes lead, gun stops.</p><div class="gate"><b>Gate:</b> Lifecycle Standard (draw–rack, 2-2-2) ≤4.5 s, all hits, both directions.</div></div>
-  <div class="ph" data-p="5"><div class="w">Week 15+ · gun club</div><h3>5 · Distance and width</h3><p>25-yd zero and groups, wide arrays, steel. Then 4-week build/test cycles.</p><div class="gate"><b>Ongoing:</b> Standards Day every 4th week; chase the next level in the table.</div></div>
- </div>
-</div></details>
- <details class="acc"><summary>Weekly schedule</summary><div><div class="chips" id="schChips" role="group" aria-label="Phase"></div><table class="stack"><thead><tr><th>Day</th><th>Session</th><th>Drills</th></tr></thead><tbody id="schTbl"></tbody></table>
-  <p class="sm mut">Daily dry-fire block: safety ritual (2 min) → F1 + F2 warm-up (2 min) → the day’s drills (8–10 min) → 5 perfect slow reps → log it and say “dry fire is over.” Every 4th Saturday is Standards Day.</p></div></details>
- <details class="acc"><summary>Range day cards</summary><div><p class="sm mut">Built for a 15–16 yd indoor lane. Ask your range about holster draws and rapid fire first; if they aren’t allowed, run draw drills from compressed ready on the lane and keep holster work at home. IWB is fine where the range allows it — it’s the best match to how you carry.</p><div id="rcards"></div></div></details>
- <details class="acc"><summary>Fundamentals</summary><div><div class="fgrid">
-  <div class="fc"><h3>Grip</h3><ol>
-   <li>Strong-hand web as high into the beavertail as it goes; slide in line with your forearm.</li>
-   <li>Middle finger tight under the trigger guard. Trigger finger straight on the frame until you’re on target.</li>
-   <li>Support hand rotated forward about 45°; heel of the palm fills the open panel of the grip and touches the frame.</li>
-   <li>Support fingers over the strong fingers, index finger pushed up under the trigger guard.</li>
-   <li>Both thumbs point at the target along the frame, off the slide and slide stop.</li>
-   <li><b>Pressure:</b> squeeze until you shake, back off ~10%. Support hand does most of the work (~60–70%); strong hand firm, trigger finger loose and independent.</li></ol>
-   <div class="tip">Test: grip hard and wiggle your trigger finger. If the dot moves, relax the strong hand a little and keep the support hand hard.</div></div>
-  <div class="fc"><h3>Trigger press</h3><ol>
-   <li>Pad of the finger (center of the first pad) on the trigger; a small gap between finger and frame.</li>
-   <li><b>Prep:</b> take up the slack to the wall during the last third of the presentation.</li>
-   <li><b>Press:</b> straight back through the wall, smooth and quick. Fast is a press, not a slap.</li>
-   <li><b>Reset:</b> let the trigger out only to the click; never lift the finger off in a string.</li>
-   <li><b>Call the shot:</b> say where the dot was when it broke. Calling shots is the core skill behind everything else.</li></ol>
-   <div class="tip">Normal dry fire gives one press per rack. The reset tools in Gear fix that so you can practice pairs and strings at home.</div></div>
-  <div class="fc"><h3>Red-dot picture</h3><ul>
-   <li>Both eyes open. <b>Focus on the target</b>, not the glass or the dot — the dot floats on top.</li>
-   <li>Brightness as low as you can see it clearly. Indoors that’s lower than you think; a blooming dot opens groups.</li>
-   <li>Accept the wobble. The dot moves in a small arc; press while it’s in the zone instead of waiting for perfect still.</li>
-   <li>Watch the dot through recoil: it lifts and returns. Press the next shot as it comes back into the zone.</li>
-   <li>“Good enough” depends on the target: big and close = press as soon as it arrives; small or far = refine more.</li></ul>
-   <div class="tip">Lost the dot? Your presentation is inconsistent — fix it with drill F5, not by searching. Know your backup irons in case the optic fails.</div></div>
-  <div class="fc"><h3>Zero (on a 15-yd lane)</h3><ol>
-   <li>Zero at 15 yd: it’s what your lane allows, and for most 9mm optics the point of impact stays close out to 25 yd.</li>
-   <li>Shoot from a supported position (seated on a bench, or wrists on the shelf if allowed). Use the Zero &amp; Groups target.</li>
-   <li>Fire a 5-shot group, find the group’s center, adjust, and confirm with another 5.</li>
-   <li>Click math: on a 1-MOA-per-click optic, 1 click moves impact ~0.16″ at 15 yd — about 6 clicks per inch. Check your optic’s manual.</li>
-   <li>Confirm at 25 yd when you join the club, and re-check with your carry ammo.</li></ol></div>
-  <div class="fc"><h3>Stance and presentation</h3><ul>
-   <li>Feet about shoulder width, strong foot slightly back, knees soft, nose over toes, shoulders forward.</li>
-   <li>Bring the gun up to your eyes; don’t lower your head to the gun.</li>
-   <li>Drive the gun straight out along your line of sight from the chest — no scooping up from low.</li>
-   <li>For transitions, turn as a turret: eyes, then hips and torso; arms and head stay locked together.</li></ul></div>
-  <div class="fc"><h3>Read your target <span class="mut sm">(right-handed; mirror for lefty)</span></h3>
-   <table class="sm"><thead><tr><th>Pattern</th><th>Usual cause</th><th>Fix with</th></tr></thead><tbody>
-   <tr><td>Low / low-left</td><td>Anticipating recoil, pushing</td><td>F6, F2</td></tr>
-   <tr><td>Left</td><td>Too much finger / pushing sideways</td><td>Finger check, F2</td></tr>
-   <tr><td>Right</td><td>Too little finger, strong-hand squeeze</td><td>F1 squeeze test</td></tr>
-   <tr><td>High (in pairs)</td><td>Pressing before the dot returns</td><td>S1, slower splits</td></tr>
-   <tr><td>Vertical string</td><td>Grip pressure changing mid-string</td><td>S3, F1</td></tr>
-   <tr><td>Big random group</td><td>Grip varies, dot too bright, rushing</td><td>F1, F3</td></tr>
-   </tbody></table><div class="tip">Patterns are hints, not a diagnosis. Dummy rounds and video confirm what’s really happening.</div></div>
- </div>
-</div></details>
- <details class="acc"><summary>Standards</summary><div><p class="mut sm">Approximate yardsticks, 7 yd unless noted, all hits required. Not official standards.</p><div class="scroll"><table class="stack"><thead><tr><th>Test</th><th>Target</th><th class="n">Baseline</th><th class="n">Solid</th><th class="n">Advanced</th></tr></thead><tbody>
-  <tr><td>Draw–rack to first hit (empty chamber)</td><td>8″ circle</td><td class="n">3.0 s</td><td class="n">2.4 s</td><td class="n">2.0 s</td></tr>
-  <tr><td>Draw to first hit (chambered, open carry)</td><td>8″ circle</td><td class="n">2.0 s</td><td class="n">1.5 s</td><td class="n">1.2 s</td></tr>
-  <tr><td>Controlled pair split</td><td>3×5 card</td><td class="n">0.35 s</td><td class="n">0.25 s</td><td class="n">0.20 s</td></tr>
-  <tr><td>5-shot string from compressed ready</td><td>6″ circle</td><td class="n">2.5 s</td><td class="n">1.8 s</td><td class="n">1.4 s</td></tr>
-  <tr><td>Bill drill (6 shots, chambered draw)</td><td>8″ circle</td><td class="n">4.0 s</td><td class="n">3.0 s</td><td class="n">2.5 s</td></tr>
-  <tr><td>Transition between targets (~1 yd apart)</td><td>6″ circles</td><td class="n">0.45 s</td><td class="n">0.35 s</td><td class="n">0.25 s</td></tr>
-  <tr><td>Lifecycle Standard: draw–rack, 2-2-2</td><td>3-up sheet</td><td class="n">5.5 s</td><td class="n">4.5 s</td><td class="n">3.8 s</td></tr>
-  <tr><td>5-shot slow-fire group, 15 yd</td><td>measure</td><td class="n">4″</td><td class="n">3″</td><td class="n">2″</td></tr>
-  <tr><td>5-shot slow-fire group, 25 yd (club)</td><td>measure</td><td class="n">6″</td><td class="n">4″</td><td class="n">3″</td></tr>
- </tbody></table></div>
- <p class="sm mut">Concealment adds roughly 0.2–0.3 s to any draw. Transition times at your indoor lane will run faster than these because a single sheet puts targets closer together; record them anyway and compare to yourself.</p>
-</div></details>
- <details class="acc"><summary>Gear</summary><div><div class="gtier">
+ <div id="planBody"></div>
+ <h2 id="m-print" style="margin-top:28px">Print</h2>
+ <p class="mut sm" style="margin-top:0">Packets open ready to print. Print at <b>100% / actual size</b> — every target has a 1-inch bar at the top right to check. Corner squares are for automatic group measurement later; don’t trim them off.</p>
+ <div class="packs" id="packs"></div>
+ <h3 style="margin-top:22px">Single targets</h3>
+ <div class="packs" id="tpacks"></div>
+ <h3 style="margin-top:22px">Paper</h3>
+ <ul class="sm"><li><b>Letter</b> works for almost everything; print in black only.</li><li><b>24–32 lb</b> paper is fine on a calm lane. <b>65–80 lb cardstock</b> doesn’t flutter or tear under indoor range fans and holds clean holes for photos.</li><li><b>Matte</b> paper avoids glare under lane lights and in target photos.</li><li><b>11×17 and 23×35</b>: FedEx Office, The UPS Store or Staples print them from the saved file.</li></ul>
+ <h3 style="margin-top:22px">Worth buying</h3>
+ <div class="packs" id="buy"></div>
+ <h2 id="m-gear" style="margin-top:28px">Gear and safety</h2>
+ <details class="acc"><summary>Gear to buy</summary><div><div class="gtier">
   <div><b>Start (~$150)</b>Trigger-reset mag for your model, snap caps, free timer app, printed targets, phone tripod.</div>
   <div><b>Recommended (~$400)</b>Add a real shot timer, a rigid optic-cut practice holster and belt, a mag loader.</div>
   <div><b>All-in (~$700+)</b>Add a Mantis sensor for press analysis, or a SIRT / CoolFire for recoil and laser feedback.</div>
@@ -176,7 +113,7 @@
  <h3>The fast-trigger problem at home</h3>
  <p style="max-width:72ch">Normal dry fire gives you one press, then you rack. Three ways around it: a <b>trigger-reset magazine</b> (DryFireMag) that resets the trigger in your own gun with no racking; a <b>CoolFire</b> CO2 barrel that cycles your own slide with felt recoil; or a <b>SIRT</b> laser training pistol with a self-resetting trigger. The reset magazine is the cheapest and uses your real trigger, so start there — but it’s model-specific, so match it to your pistols.</p>
  <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Why</th><th class="n">Approx.</th><th>Priority</th></tr></thead><tbody id="gearTbl"></tbody></table></div><p class="sm mut">Rough street prices as of late 2026.</p></div></details>
- <details class="acc"><summary>Other things to consider</summary><div><div class="ngrid">
+ <details class="acc"><summary>Other things to consider</summary><div id="notesBody"><div class="ngrid">
   <div class="nc hi"><h3>Empty chamber vs. chambered carry</h3>
    <p>Train the draw–rack hard, since that’s how you carry now. Know the costs: it adds roughly 0.5–1 s and needs <b>both hands</b>. If one hand is hurt, holding a child, or fending someone off, you may not be able to rack.</p>
    <p>Modern striker pistols are drop-safe and fire only when the trigger is pressed. With chambered carry, the holster is the safety, and most accidents happen while reholstering. A path to build confidence, if you choose it:</p>
@@ -193,14 +130,12 @@
   <div class="nc"><h3>More than one pistol</h3><ul><li>Pick one primary and do most reps with it.</li><li>Keep holster position and optic brightness habits the same across guns.</li><li>Run Standards Day with each gun you carry, at least monthly.</li></ul></div>
  </div>
 </div></details>
- <details class="acc noprint" id="setAcc"><summary>Setup and sync</summary><div>
-  <label>Plan start date (the day you began Phase 1)<input type="date" id="startDate"></label>
-  <p class="sm" id="startHint" style="color:var(--or2)">Set this so the weeks and phases line up with when you started.</p>
-  <h3 style="margin-top:18px">Account and sync</h3><div id="acct"></div>
-  <h3 style="margin-top:18px">Backup</h3><div class="row"><button id="expBtn">Export backup</button><label class="btn" for="impIn">Import backup</label></div><input type="file" id="impIn" accept="application/json,.json" hidden>
-  <h3 style="margin-top:18px">Install on your phone</h3><p class="sm">iPhone: open this page in Safari → Share → <b>Add to Home Screen</b>. Android: Chrome menu → <b>Install app</b>. It then opens full-screen and works offline.</p>
- </div></details>
+ <h2 id="m-setup" style="margin-top:28px">Setup and sync</h2>
+ <h3>Account and sync</h3><div id="acct"></div>
+ <h3 style="margin-top:18px">Backup</h3><div class="row"><button id="expBtn">Export backup</button><label class="btn" for="impIn">Import backup</label></div><input type="file" id="impIn" accept="application/json,.json" hidden>
+ <h3 style="margin-top:18px">Install on your phone</h3><p class="sm">iPhone: open this page in Safari → Share → <b>Add to Home Screen</b>. Android: Chrome menu → <b>Install app</b>. It then opens full-screen and works offline.</p>
 </section>
+
 </main>
 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT"><div class="sh-in"><div class="sh-hd"><b id="shT"></b><button id="shX">Close</button></div><div id="shB"></div></div></div>
@@ -210,6 +145,9 @@
 <script src="js/config.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="js/store.js"></script>
+<script src="js/targets.js"></script>
+<script src="js/packs/pistol.js"></script>
+<script src="js/packs/pcc.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

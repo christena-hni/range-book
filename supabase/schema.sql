@@ -1,10 +1,12 @@
 -- Range Book: run this once in Supabase → SQL Editor → New query → Run.
+-- Upgrading an older install? Run just this line:
+--   alter table public.records drop constraint if exists records_kind_check;
 -- One table holds every synced record; row-level security limits each user to their own rows.
 
 create table if not exists public.records (
   user_id    uuid        not null default auth.uid() references auth.users (id) on delete cascade,
   id         text        not null,
-  kind       text        not null check (kind in ('entry','photo','done','cfg')),
+  kind       text        not null check (char_length(kind) between 1 and 20),
   data       jsonb       not null default '{}'::jsonb,
   updated_at bigint      not null,            -- client edit time (ms); newest edit wins
   deleted    boolean     not null default false,

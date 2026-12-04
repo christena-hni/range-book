@@ -149,3 +149,22 @@ details.tbox>summary{cursor:pointer;font-weight:700;padding:10px 0}
 label.btn{display:inline-flex;align-items:center;justify-content:center;color:var(--ink);font-size:16px}
 img.miss{background:repeating-linear-gradient(45deg,#2a2f35 0 10px,#1f2328 10px 20px)}
 @media print{.tabs,.app,.fab{display:none!important}}
+
+/* ---- courses, arsenal, more ---- */
+.sess{border:1px solid var(--line);border-radius:16px;padding:14px 14px 16px;margin-top:12px;background:var(--bg)}
+.sess .sh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.sess h3{font-size:26px;margin:.1em 0 .2em}
+.pc{background:var(--steel);color:#fff;border-radius:12px;padding:2px 10px;font:700 14px Barlow,sans-serif}
+.prog2{height:6px;border-radius:3px;background:var(--card);overflow:hidden;margin-bottom:4px}.prog2 i{display:block;height:100%;background:var(--or)}
+.gate2{color:var(--mut);border-left:3px solid var(--or);padding-left:10px;margin:4px 0 12px}
+.ptitle{margin:22px 0 4px;font-size:26px}
+.gun,.course{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;background:var(--bg)}.course.on{border-color:var(--or);border-width:2px}
+.gh{display:flex;gap:12px;align-items:flex-start}.gh>div:first-child{flex:1}.gh b{display:block;font-size:18px}.gh span{font-size:14px;color:var(--mut)}
+.rc2{text-align:right}.rc2 b{font:700 30px "Barlow Condensed",sans-serif;line-height:1}.rc2 span{font-size:12px}
+.mets span.due{background:var(--or);color:#160700}
+.daypick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:4px}.daypick label{display:block}.daypick input{position:absolute;opacity:0;width:1px;height:1px}.daypick span{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;color:var(--ink);font-weight:600;font-size:14px}.daypick input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}.daypick input:focus-visible+span{outline:3px solid var(--or)}
+.paper{display:block;font-size:13px;color:var(--or2);margin-top:2px}
+a.pk.buy{text-decoration:none;color:var(--ink)}a.pk.buy .go{font-weight:600;color:var(--or2);white-space:nowrap}
+#moreNav{position:sticky;top:52px;z-index:5;background:var(--bg);padding-top:6px}
+@media(min-width:900px){#moreNav{top:104px}}
+#s-more h2{scroll-margin-top:110px}
+.lifebox[hidden]{display:none!important}

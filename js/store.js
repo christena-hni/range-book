@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const DB_NAME = 'rangebook', DB_VER = 1, BUCKET = 'targets';
-  const KINDS = ['entry', 'photo', 'done', 'cfg'];
+  const KINDS = ['entry', 'photo', 'done', 'cfg', 'gun'];
   const cfg = window.RB_CONFIG || {};
   let idb = null, sb = null, user = null, syncing = false, again = false, timer = null;
   const R = new Map();            // id -> record {id, kind, data, updated_at, deleted, dirty}
@@ -212,6 +212,11 @@
     photos: () => live('photo').map(r => ({ ...r.data, id: r.id })),
     done() { const o = {}; for (const r of live('done')) if (r.data && r.data.date) o[r.data.date] = Array.isArray(r.data.keys) ? r.data.keys : []; return o; },
     start() { const r = R.get('cfg'); return r && !r.deleted && r.data ? r.data.start || null : null; },
+    cfg() { const r = R.get('cfg'); return r && !r.deleted && r.data ? JSON.parse(JSON.stringify(r.data)) : {}; },
+    setCfg: data => write({ id: 'cfg', kind: 'cfg', data: JSON.parse(JSON.stringify(data)), deleted: false }),
+    guns: () => live('gun').map(r => ({ ...r.data, id: r.id })),
+    saveGun(g) { const id = g.id || uuid(); const data = clean({ ...g }); delete data.id; return write({ id, kind: 'gun', data, deleted: false }); },
+    delGun(id) { const r = R.get(id); return r ? write({ ...r, deleted: true }) : Promise.resolve(); },
     addEntry: x => write({ id: uuid(), kind: 'entry', data: clean(x), deleted: false }),
     delEntry(id) { const r = R.get(id); return r ? write({ ...r, deleted: true }) : Promise.resolve(); },
     setDone: (date, keys) => write({ id: 'done-' + date, kind: 'done', data: { date, keys: [...keys] }, deleted: false }),

@@ -1,6 +1,6 @@
 # Range Book
 
-A phone-first training app for red-dot 9mm pistols: a daily dry-fire plan, range-day cards, a par timer and a microphone shot timer, a results log with trend charts, target photos with before/after comparison, and print packets for the range.
+A phone-first training app built from add-on **courses**: the red-dot 9mm pistol plan and a PCC course for the Springfield Kuna, each with dry-fire sessions, range-day cards, standards and targets. Plus a par timer and microphone shot timer, a results log with trend charts, target photos with before/after comparison, an **Arsenal** with round counts and maintenance reminders, and print packets for the range.
 
 It's a static web app (no build step). It installs to your home screen, works offline, and syncs through your own Supabase project when you sign in.
 
@@ -9,6 +9,8 @@ It's a static web app (no build step). It installs to your home screen, works of
 | Piece | What it does |
 |---|---|
 | `index.html`, `css/`, `js/app.js` | The app: Today, Drills, Log, Targets, Print, Plan |
+| `js/packs/*.js` | Courses: drills, phases, sessions, range cards, standards, targets. Add a file here to add a course |
+| `js/targets.js` | Printable targets (true inches, corner marks, 1-inch scale check, paper guidance, buy links) |
 | `js/store.js` | Saves everything on the device first (IndexedDB), then syncs to Supabase when you're signed in and online |
 | `sw.js`, `manifest.webmanifest` | Offline support and home-screen install |
 | `js/config.js` | Your Supabase URL and anon key (empty = offline, single-device mode) |
