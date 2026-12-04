@@ -13,6 +13,12 @@ create table if not exists public.records (
 );
 create index if not exists records_user_server_at on public.records (user_id, server_at);
 
+-- Newer Supabase projects don't expose new tables automatically: grant signed-in users access.
+-- Row-level security below still limits each user to their own rows; signed-out visitors get nothing.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.records to authenticated;
+revoke all on table public.records from anon;
+
 alter table public.records enable row level security;
 drop policy if exists "records: own rows" on public.records;
 create policy "records: own rows" on public.records
