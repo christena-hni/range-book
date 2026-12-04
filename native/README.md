@@ -5,7 +5,7 @@ The app itself is the web app in the repo root. This folder wraps it with
 (TestFlight / App Store, or an Android APK). Same code, same Supabase sync.
 
 Why bother: a home-screen app that isn't evicted by Safari's storage rules,
-more reliable camera/mic permission prompts in live mode, and a path to
+more reliable microphone permission for the shot timer, and a path to
 TestFlight for family members.
 
 ## What you need
@@ -27,11 +27,11 @@ npm run ios            # copies the web app, syncs, opens Xcode
 
 ### iOS permissions (one time, in Xcode → App → Info)
 
-Add these keys to `ios/App/App/Info.plist` — live mode needs them:
+Add these keys to `ios/App/App/Info.plist`:
 
 | Key | Text |
 | --- | --- |
-| `NSCameraUsageDescription` | Records your strings in live mode so you can replay them. |
+| `NSCameraUsageDescription` | Takes photos of your targets for the log. |
 | `NSMicrophoneUsageDescription` | Hears your shots for the shot timer. |
 | `NSSpeechRecognitionUsageDescription` | Lets you say your hits and group size instead of typing. |
 
