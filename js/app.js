@@ -131,7 +131,9 @@ function download(name,data,type){const u=URL.createObjectURL(new Blob([data],{t
 
 /* ================= PLAN LOGIC ================= */
 function sessionFor(date){
- const st=parse(S.start)||today();const wk=Math.max(1,Math.floor((date-st)/864e5/7)+1);const ph=wk<=3?1:wk<=6?2:wk<=10?3:wk<=14?4:5;const dw=date.getDay();
+ const st=parse(S.start)||today();
+ if(date<st){const dn=DAYN[st.getDay()];return{wk:0,ph:1,kind:'pre',title:`Your plan starts ${dn}, ${nice(ymd(st))}`,meta:'No drills yet. Get these ready before Week 1:',items:[['p0','Pick a dry-fire spot with a backstop that would stop a round','Somewhere kids won’t walk into, ammo kept in another room'],['p1','Print the dry-fire 3-up target','Print tab → Dry-fire week sheet'],['p2','Order a trigger-reset magazine for your pistol','Plan → Gear'],['p3','Ask your range about holster draws and rapid fire','Decides how you run range days'],['p4','Add Range Book to your home screen','Safari → Share → Add to Home Screen']].map(([k,label,sub])=>({k,label,sub,id:null}))}}
+ const wk=Math.floor((date-st)/864e5/7)+1;const ph=wk<=3?1:wk<=6?2:wk<=10?3:wk<=14?4:5;const dw=date.getDay();
  if(dw===6){const std=wk%4===0;const c=std?RANGE[5]:RANGE[ph-1];return{wk,ph,kind:std?'std':'range',title:std?'Standards Day':'Range day',meta:`${c.r} · ${c.p}`,items:c.rows.map((r,i)=>({k:'r'+i,label:r[0].replace(/\s*\([FDSTBC]\d\)/,''),sub:(+r[1]?r[1]+' rds':'setup'),rds:r[1],id:(r[0].match(/\(([FDSTBC]\d)\)/)||[])[1]||null}))}}
  if(dw===0)return{wk,ph,kind:'rest',title:'Rest and review',meta:'5 min · read your log, set next week’s par times',items:[]};
  const s=WK[ph][dw];return{wk,ph,kind:'dry',title:'Dry fire: '+s[0],meta:`${s[1]} · safety ritual first`,items:s[2].map(id=>({k:id,label:`${id} ${byId[id].n}`,sub:byId[id].t,id}))};
@@ -142,15 +144,15 @@ function activeDays(){const set=new Set();for(const [k,v] of Object.entries(S.do
 let view=today();
 function rToday(){
  const t=today(),s=sessionFor(view),key=ymd(view),done=S.done[key]||[],act=activeDays();
- const ts=sessionFor(t);$('#phChip').textContent=`Week ${ts.wk} · Phase ${ts.ph}`;
+ const ts=sessionFor(t);$('#phChip').textContent=ts.kind==='pre'?`Starts ${nice(S.start)}`:`Week ${ts.wk} · Phase ${ts.ph}`;
  const mon=addDays(view,-((view.getDay()+6)%7));
  $('#wstrip').innerHTML=Array.from({length:7},(_,i)=>{const d=addDays(mon,i),k=ymd(d);return`<button data-day="${k}" class="${k===key?'sel':''} ${k===ymd(t)?'today':''}" aria-label="${DAYN[d.getDay()]} ${nice(k)}">${DAYN[d.getDay()].slice(0,3)}<b>${d.getDate()}</b>${act.has(k)?'<i></i>':''}</button>`}).join('');
- $('#tKick').textContent=(key===ymd(t)?'Today':DAYN[view.getDay()])+` · ${nice(key)} · Week ${s.wk}, Phase ${s.ph}: ${PH[s.ph]}`;
+ $('#tKick').textContent=(key===ymd(t)?'Today':DAYN[view.getDay()])+` · ${nice(key)}`+(s.kind==='pre'?' · before Week 1':` · Week ${s.wk}, Phase ${s.ph}: ${PH[s.ph]}`);
  $('#tTitle').textContent=s.title;$('#tMeta').textContent=s.meta;
  const n=s.items.length,dn=s.items.filter(i=>done.includes(i.k)).length;$('#tProg').style.width=n?(dn/n*100)+'%':'0';
- const sb=$('#startBtn');sb.hidden=!n;sb.textContent=dn&&dn<n?`Continue session (${dn}/${n})`:dn===n&&n?'Run it again':'Start session';
+ const sb=$('#startBtn');sb.hidden=!n||s.kind==='pre';sb.textContent=dn&&dn<n?`Continue session (${dn}/${n})`:dn===n&&n?'Run it again':'Start session';
  $('#tItems').innerHTML=n?s.items.map(i=>`<div class="it ${done.includes(i.k)?'done':''}"><button class="ck" data-k="${i.k}" aria-label="Mark ${esc(i.label)} done" aria-pressed="${done.includes(i.k)}">${done.includes(i.k)?'✓':''}</button><div class="lb">${esc(i.label)}<span>${esc(i.sub)}</span></div>${i.id?`<button class="inf" data-open="${i.id}">How</button>`:''}</div>`).join(''):'<div class="empty">Rest day. Open the Log tab and set this week’s par times from your best numbers.</div>';
- $('#tGate').textContent=(S.start?'':'Set your plan start date in Plan › Setup so weeks and phases line up. ')+GATE[s.ph];
+ $('#tGate').textContent=s.kind==='pre'?'Week 1 is Phase 1: Foundation — grip, trigger press, finding the dot. Slow and perfect.':(S.start?'':'Set your plan start date in Plan › Setup so weeks and phases line up. ')+GATE[s.ph];
  // tiles
  let streak=0,d=t;if(!act.has(ymd(d)))d=addDays(d,-1);while(act.has(ymd(d))){streak++;d=addDays(d,-1)}
  const tmon=addDays(t,-((t.getDay()+6)%7));let wkDays=0;for(let i=0;i<7;i++)if(act.has(ymd(addDays(tmon,i))))wkDays++;
