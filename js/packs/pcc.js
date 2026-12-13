@@ -53,7 +53,7 @@ const FUND=`<div class="fgrid">
 const STD=`<div class="scroll"><table class="stack"><thead><tr><th>Test</th><th>Target</th><th class="n">Baseline</th><th class="n">Solid</th><th class="n">Advanced</th></tr></thead><tbody>
 <tr><td>Low ready to first hit, 7 yd</td><td>3×5 card</td><td class="n">1.5 s</td><td class="n">1.1 s</td><td class="n">0.85 s</td></tr>
 <tr><td>Controlled pair split, 7 yd</td><td>3×5 card</td><td class="n">0.30 s</td><td class="n">0.22 s</td><td class="n">0.17 s</td></tr>
-<tr><td>5 shots from low ready, 10 yd</td><td>6″ circle</td><td class="n">2.5 s</td><td class="n">1.8 s</td><td class="n">1.4 s</td></tr>
+<tr><td>5 shots from low ready, 10 yd</td><td>6″ circle</td><td class="n">2.7 s</td><td class="n">2.0 s</td><td class="n">1.5 s</td></tr>
 <tr><td>PCC Standard: 2-2-2 from low ready, 7 yd</td><td>3-up sheet</td><td class="n">4.0 s</td><td class="n">3.0 s</td><td class="n">2.4 s</td></tr>
 <tr><td>5-shot slow-fire group, 15 yd</td><td>measure</td><td class="n">2.5″</td><td class="n">1.5″</td><td class="n">1.0″</td></tr>
 <tr><td>5-shot slow-fire group, 50 yd (club)</td><td>measure</td><td class="n">5″</td><td class="n">3″</td><td class="n">2″</td></tr>
