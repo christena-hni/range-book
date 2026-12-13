@@ -14,8 +14,8 @@ const VOICE=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
    Each drill gets a profile: the fields that matter for it. Everything else sits under "More fields". */
 const PROF={
  reps:{f:['reps'],tip:'Count the clean reps out of your total, like 8/10.'},
- timed:{f:['times','hits','dist','rds','photo'],dry:['times','reps'],tip:'Add each rep’s time; your fastest becomes the Best time.'},
- multi:{f:['times','first','split','hits','dist','rds','photo'],dry:['times','first','split'],tip:'Add each string’s total time. The shot timer also fills in first shot and splits.'},
+ timed:{f:['times','hits','dist','rds','photo'],dry:['times','reps'],tip:'Add the time of each clean rep (every shot a hit); your fastest becomes the Best time. Leave out runs with a miss.'},
+ multi:{f:['times','first','split','hits','dist','rds','photo'],dry:['times','first','split'],tip:'Add the total time of each clean string (every shot a hit). The shot timer also fills in first shot and splits. Leave out runs with a miss.'},
  split:{f:['split','times','hits','dist','rds','photo'],dry:['split','reps'],tip:'Average split is the number that matters here — the shot timer fills it in.'},
  trans:{f:['trans','times','hits','dist','rds','photo'],dry:['trans','reps'],tip:'Log your average transition time (target to target).'},
  group:{f:['group','dist','rds','hits','photo'],dry:['reps'],tip:'Measure the group edge to edge, minus one bullet width, and note the distance.'},
@@ -24,7 +24,7 @@ const PROF={
  count:{f:['count'],tip:'How many reps you did.'}};
 const DRILLPROF={F1:'reps',F2:'reps',F3:'reps',F4:'reps',F5:'reps',F6:'hits',F7:'hits',F8:'group',D1:'reps',D2:'timed',D3:'timed',D4:'count',D5:'multi',S1:'split',S2:'split',S3:'multi',S4:'multi',S5:'multi',S6:'group',T1:'reps',T2:'trans',T3:'trans',T4:'trans',T5:'hits',B1:'multi',B2:'check',C1:'group',C2:'multi',C3:'trans',C4:'timed',
  KF1:'reps',KF2:'reps',KF3:'reps',KF4:'reps',KM1:'timed',KS1:'split',KS2:'multi',KS3:'group',KT1:'reps',KT2:'trans',KX1:'check',KX2:'group',KX3:'multi',KR1:'timed',KB1:'multi',KB2:'check',
- MR1:'timed',MR2:'timed',MR3:'timed',MR4:'timed',MR5:'hits',OH1:'group',OH2:'group',OH3:'timed',OH4:'timed',OH5:'multi',LL1:'reps',LL2:'reps',LL3:'check',LL4:'reps',LL5:'timed',MV1:'reps',MV2:'hits',MV3:'timed',MV4:'hits',DC1:'hits',DC2:'hits',DC3:'reps',DC4:'check',DC5:'check',RD1:'timed',RD2:'timed',CC1:'check',CC2:'check',CC3:'count',CC4:'timed',CC5:'check'};
+ MR1:'timed',MR2:'timed',MR3:'timed',MR4:'timed',MR5:'hits',OH1:'group',OH2:'group',OH3:'timed',OH4:'timed',OH5:'timed',OH6:'timed',LL1:'reps',LL2:'reps',LL3:'check',LL4:'reps',LL5:'timed',MV1:'reps',MV2:'hits',MV3:'timed',MV4:'hits',DC1:'hits',DC2:'hits',DC3:'reps',DC4:'check',DC5:'check',RD1:'timed',RD2:'timed',CC1:'check',CC2:'check',CC3:'count',CC4:'timed',CC5:'check'};
 function profFor(id,dry){const k=DRILLPROF[id]||(parOf(id)?'timed':byId[id]&&/Range|Club/.test(byId[id].w)?'hits':'reps');const P=PROF[k];return{key:k,f:(dry&&P.dry)||(dry?P.f.filter(x=>!['dist','rds','photo','group'].includes(x)):P.f),tip:P.tip}}
 const ALLF=['times','first','split','trans','reps','hits','group','dist','rds','count','photo'];
 function resultHTML(o={}){const dry=!!o.dry;const pr=o.drill?profFor(o.drill,dry):null;let main=pr?pr.f:ALLF.filter(k=>!['trans','reps','count'].includes(k)&&!(dry&&['group','dist','rds','photo'].includes(k)));const d=o.drill&&byId[o.drill];if(o.live&&!main.includes('times'))main=['times',...main];
