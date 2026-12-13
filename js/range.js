@@ -97,7 +97,7 @@ function finishRun(){const run=LV.run;if(!run)return;clearRun(run);LV.run=null;$
  lvq('#lvTime').textContent=f2(s.t);lvq('#lvStat').textContent=`${sh.length} shot${sh.length>1?'s':''} · first ${f2(s.first)}${s.sp.length?` · avg split ${f2(s.sp.reduce((a,b)=>a+b,0)/s.sp.length)}`:''} · kept`;
  renderLive()}
 function saveFormHTML(){const itm=curItem();const heard=curStrs().reduce((a,s)=>a+(s.n||0),0);
- return`<form class="lv-form" id="lvF">${resultHTML({live:true,rds:heard||(itm&&+itm.rds?itm.rds:'')})}${itm?`<label class="chk"><input type="checkbox" id="lvMk" checked> Mark this drill done${LV.i<LV.items.length-1?' and go to the next':''}</label>`:''}<button class="pri big" type="submit">Save to log</button></form>`}
+ return`<form class="lv-form" id="lvF">${resultHTML({live:true,drill:itm&&itm.id||'',rds:heard||(itm&&+itm.rds?itm.rds:'')})}${itm?`<label class="chk"><input type="checkbox" id="lvMk" checked> Mark this drill done${LV.i<LV.items.length-1?' and go to the next':''}</label>`:''}<button class="pri big" type="submit">Save to log</button></form>`}
 function bindSave(){const f=lvq('#lvF');if(!f)return;LV.R=mountResult(f,{strs:curStrs(),ref:true,onChange:()=>{if(LV.R)renderLive()}});
  f.onsubmit=async e=>{e.preventDefault();const itm=curItem();const p=itm&&itm.pack;const en=p&&enrolled().find(x=>x.pack===p);const core=p&&enrolled().find(x=>grp(x.pack)==='core'&&x.pack.firearm===p.firearm);
   const base={d:ymd(today()),type:LV.kind==='std'?'Standards Day':'Range',pack:p?p.id:'',drill:itm&&itm.id||'other',gun:(en&&en.gun)||(core&&core.gun)||defaultGun(p?p.firearm:'pistol'),can:''};

@@ -295,3 +295,12 @@ button.ax{display:block;width:100%;text-align:left;font-weight:400;background:va
 .expl{background:var(--card);border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.45}
 table.lvt{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}table.lvt th,table.lvt td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}table.lvt .n{text-align:right;font-variant-numeric:tabular-nums}table.lvt tr.on td{background:var(--card);font-weight:600}
 .sc-pin{top:0;bottom:0}
+
+/* 2.4: drill-aware logging, edit */
+.rs-std{background:var(--card);border-radius:12px;padding:10px 12px;line-height:1.4}
+.rs-bestl{margin-top:8px;display:grid;grid-template-columns:auto 7em;align-items:center;gap:10px;justify-content:start}
+.rs-notes{display:grid;gap:4px}
+.rs-more{border:1px dashed var(--line);border-radius:12px;padding:0 12px}.rs-more summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--mut)}.rs-more[open]{padding-bottom:12px}.rs-more>*+*{margin-top:10px}
+.live .rs-std,.live .rs-more{background:#1c1f24;border-color:#2f343b}
+.ent .edt,.ent .del{min-height:38px;padding:0 14px;font-size:14px}.ent .edt{margin-right:8px}
+.ent-a{display:flex;gap:8px}.ent-a .edt{margin:0}

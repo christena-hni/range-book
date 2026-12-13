@@ -28,6 +28,7 @@ function pull(){S.log=Store.entries();S.photos=Store.photos();S.done=Store.done(
 const api={
  addLog:x=>Store.addEntry(x),
  delLog:id=>Store.delEntry(id),
+ updLog:(id,x)=>Store.updEntry(id,x),
  setDone(date,keys){S.done[date]=keys;Store.setDone(date,keys).catch(()=>toast('Couldn’t save the checkmark'))},
  async addPhoto(file,meta){const blob=await shrink(file,1600,.82);return Store.addPhoto(blob,meta)},
  delPhoto:p=>Store.delPhoto(p.id)

@@ -57,7 +57,7 @@ function renderSes(){if(!SES)return;const {s,i}=SES;const n=s.items.length;const
  openSheet(T,`<div class="sbar"><i style="width:${(i/n*100).toFixed(0)}%"></i></div><div class="mut sm">${fam?'Step':'Drill'} ${i+1} of ${n}${item.pack?' · '+esc(item.pack.short):''}${item.extra?' · Coach’s pick':''}</div><h2 style="margin:.15em 0 .3em">${esc(item.label)}</h2>
  ${d?`<details class="tbox" ${fam?'open':''}><summary>${fam?'How to run it':'Steps and standard'}</summary>${drillBody(d)}</details>`:''}
  ${item.id&&parOf(item.id)?`<details class="tbox" open><summary>Par timer</summary><div id="sTimer">${timerHTML(parOf(item.id),item.id,'par')}</div></details>`:''}
- ${fam?`<label class="w2" style="margin-top:12px">Notes <span class="mut sm">(optional)</span><input id="qN" placeholder="How did it go?"></label>`:`<details class="tbox" id="qRes"><summary>Log a result <span class="mut sm">(optional)</span></summary>${resultHTML({dry:true,photo:false})}</details>`}
+ ${fam?`<label class="w2" style="margin-top:12px">Notes <span class="mut sm">(optional)</span><input id="qN" placeholder="How did it go?"></label>`:`<details class="tbox" id="qRes"><summary>Log a result <span class="mut sm">(optional)</span></summary>${resultHTML({dry:true,photo:false,drill:item.id||''})}</details>`}
  <div class="row" style="margin-top:14px"><button id="qS">Skip</button><button class="pri" id="qOk">${i+1<n?'Done · next':'Done · finish'}</button></div>`,b=>{
   const rr=b.querySelector('#qRes');const R=rr?mountResult(rr,{}):null;
   const tm=b.querySelector('#sTimer');if(tm)mountTimer(tm.querySelector('.tmr'),{onUse:v=>{if(R){R.add(shotsToStr(v.times));rr.open=true;toast('String added to the result')}}});
