@@ -278,3 +278,20 @@ button.lv-name{flex-direction:column;align-items:flex-start;justify-content:cent
 .cadl{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;margin:-4px 0 4px}
 .rc-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .pace{margin:10px 0}.pace .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* 2.3: explainable skills */
+button.ax{display:block;width:100%;text-align:left;font-weight:400;background:var(--bg);padding:12px 14px 10px;min-height:0;position:relative}
+.ax-w{margin:2px 0 8px;line-height:1.35}.ax-f{margin-top:6px;line-height:1.4}.ax-more{display:block;text-align:right;font-size:13px;font-weight:600;color:var(--or2);margin-top:4px}
+.scale{position:relative;margin:30px 0 22px}
+.sc-b{display:grid;grid-template-columns:repeat(4,1fr);height:22px;border-radius:6px;overflow:hidden;font:600 10px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.sc-b span{display:grid;place-items:center;color:#fff}.sc-b .z0{background:#7a3b22}.sc-b .z1{background:#6b727b}.sc-b .z2{background:#2e6b48}.sc-b .z3{background:#ff5a1f;color:#160700}
+.sc-pin{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px}
+.sc-pin b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:2px;font:700 14px Barlow,sans-serif;white-space:nowrap;background:var(--ink);color:var(--bg);padding:0 6px;border-radius:5px;font-variant-numeric:tabular-nums}
+.sc-t{position:relative;height:14px;margin-top:4px}.sc-t span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ax-big{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 0}.ax-big>b{font:700 44px/1 "Barlow Condensed",sans-serif}
+.lvt tr.on td,table.stack tr.on td{background:var(--card);font-weight:600}
+.big-n small{font-size:20px;color:var(--mut);margin-left:2px}
+.howto{margin-top:12px}.howto p{margin:0 0 10px}
+.expl{background:var(--card);border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.45}
+table.lvt{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}table.lvt th,table.lvt td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}table.lvt .n{text-align:right;font-variant-numeric:tabular-nums}table.lvt tr.on td{background:var(--card);font-weight:600}
+.sc-pin{top:0;bottom:0}

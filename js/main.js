@@ -5,7 +5,7 @@ $('#gearTbl').innerHTML=GEAR.map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[1]}</td>
 function applyTheme(){const t=lsGet('rb-theme','auto');if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=t;$$('#themeSeg [data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===t))}
 $('#themeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;lsSet('rb-theme',b.dataset.th);applyTheme()});
 applyTheme();
-$('#verTxt').textContent='version 2.2';
+$('#verTxt').textContent='version 2.3';
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 if(NATIVE){document.documentElement.classList.add('native');const ib=$('#installBox');if(ib)ib.hidden=true}
 
